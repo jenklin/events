@@ -321,12 +321,17 @@ export async function generateMetadata({ params }: PageProps) {
   // (/api/events/[id]/og). Scrapers need an absolute URL: use the event's
   // custom domain, else the host the request came in on. `v` changes whenever
   // the card's inputs change, so chat apps' per-image caches never go stale.
+  const customDomain: string | null =
+    typeof event.config?.customDomain === 'string' && event.config.customDomain ? event.config.customDomain : null;
+  const reqHeaders = headers();
+  const host: string | null = customDomain || reqHeaders.get('x-forwarded-host') || reqHeaders.get('host');
+  // Canonical og:url — the vanity domain root when the event has one.
+  const pageUrl: string | null = host
+    ? customDomain ? `https://${customDomain}/` : `https://${host}/e/${encodeURIComponent(eventId)}`
+    : null;
+
   let previewCard: string | null = null;
   if (whiteLabel && !event.cover_image_url) {
-    const h = headers();
-    const host: string | null =
-      (typeof event.config?.customDomain === 'string' && event.config.customDomain) ||
-      h.get('x-forwarded-host') || h.get('host');
     if (host) {
       const inputs = JSON.stringify([event.title, event.event_date, event.branding?.colors, event.config?.locale, event.config?.customDomain]);
       let hash = 5381;
@@ -348,6 +353,8 @@ export async function generateMetadata({ params }: PageProps) {
       },
     }),
     openGraph: {
+      type: 'website',
+      ...(pageUrl && { url: pageUrl }),
       title,
       description: event.description,
       images: event.cover_image_url ? [event.cover_image_url] : previewCard ? [{ url: previewCard, width: 1200, height: 630, alt: title }] : [],
