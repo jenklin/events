@@ -78,7 +78,7 @@ export default async function PublicEventPage({ params }: PageProps) {
   const rsvpStats = {
     going: rsvps?.filter((r) => r.status === 'going').length || 0,
     maybe: rsvps?.filter((r) => r.status === 'maybe').length || 0,
-    notGoing: rsvps?.filter((r) => r.status === 'not_going').length || 0,
+    notGoing: rsvps?.filter((r) => r.status === 'cant_go').length || 0,
     totalGuests:
       rsvps
         ?.filter((r) => r.status === 'going')

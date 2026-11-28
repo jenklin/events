@@ -221,7 +221,7 @@ export async function GET(
         status: rsvp.status,
         plusOnes: rsvp.plus_ones,
         rsvpDate: rsvp.created_at,
-        notes: rsvp.notes,
+        notes: rsvp.custom_responses?.notes,
       })),
     });
   } catch (error: any) {
