@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server'
+import { checkAlbumAccess, checkAssetAccess } from '@/lib/eventGate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { requireViewer } from '@/lib/authz'
 import { getAssetUrl } from '@/lib/photoUrl'
 
 export async function GET(_: Request, { params }: { params: { assetId: string } }) {
+  if (!(await checkAssetAccess(params.assetId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const { data: asset, error } = await supabaseAdmin.from('assets').select('id,album_id,type,provider,provider_id').eq('id', params.assetId).single()
   if (error || !asset) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 

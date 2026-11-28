@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { checkAlbumAccess, checkAssetAccess } from '@/lib/eventGate'
 import { cfImagesCreateDirectUpload } from '@/lib/cf'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
@@ -6,6 +7,7 @@ import { noStoreFetch } from '@/lib/supabase'
 
 // User upload endpoint - allows any authenticated user to upload
 export async function POST(req: Request, { params }: { params: { albumId: string } }) {
+  if (!(await checkAlbumAccess(params.albumId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const cookieStore = cookies()
 
   // Check if user is authenticated
