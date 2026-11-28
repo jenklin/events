@@ -206,6 +206,11 @@ export default async function PublicEventPage({ params }: PageProps) {
       requireApproval: event.require_approval,
       allowPlusOnes: event.allow_plus_ones,
       maxPlusOnes: event.max_plus_ones,
+      // Data-driven "Please RSVP by" date: config.rsvpOptions.deadline ("YYYY-MM-DD").
+      // Display-only — late RSVPs are still accepted.
+      deadline: typeof config?.rsvpOptions?.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(config.rsvpOptions.deadline)
+        ? config.rsvpOptions.deadline
+        : null,
       // Data-driven extra questions: config.rsvpOptions.customQuestions
       // [{ name, label, type: text|email|tel|select|textarea, required, options?, placeholder?, help? }].
       // Answers are stored in rsvps.custom_responses[name]. `kakaoId` has its own
