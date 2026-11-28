@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
+import { checkAlbumAccess, checkAssetAccess } from '@/lib/eventGate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { requireViewer } from '@/lib/authz'
 
 export async function GET(_: Request, { params }: { params: { assetId: string } }) {
+  if (!(await checkAssetAccess(params.assetId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const { data: asset } = await supabaseAdmin.from('assets').select('album_id').eq('id', params.assetId).single()
   if (!asset) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
   // Allow reading comments without authentication (anyone who can view the album can read comments)
@@ -14,6 +16,7 @@ export async function GET(_: Request, { params }: { params: { assetId: string } 
 }
 
 export async function POST(req: Request, { params }: { params: { assetId: string } }) {
+  if (!(await checkAssetAccess(params.assetId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const body = await req.json()
   if (!body?.body) return NextResponse.json({ error: 'Body required' }, { status: 400 })
   const { data: asset } = await supabaseAdmin.from('assets').select('album_id').eq('id', params.assetId).single()

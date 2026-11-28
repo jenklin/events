@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { checkAlbumAccess, checkAssetAccess } from '@/lib/eventGate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
 
     const body = await req.json()
     const { album_id, provider_id, type, original_filename, width, height } = body || {}
+    if (album_id && !(await checkAlbumAccess(album_id)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
 
     if (!album_id || !provider_id || !type) {
       return NextResponse.json(
