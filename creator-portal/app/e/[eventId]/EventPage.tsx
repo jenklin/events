@@ -106,7 +106,7 @@ function CheckboxGroup({
 }
 
 export default function EventPage({ event }: EventPageProps) {
-  const [selectedStatus, setSelectedStatus] = useState<'going' | 'maybe' | 'not_going' | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<'going' | 'maybe' | 'cant_go' | null>(null);
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState(event.verifiedEmail || '');
   const [guestPhone, setGuestPhone] = useState('');
@@ -174,6 +174,7 @@ export default function EventPage({ event }: EventPageProps) {
         setGuestName(data.rsvp.guestName);
         setGuestPhone(data.rsvp.guestPhone || '');
         setGuestKakao(data.rsvp.customResponses?.kakaoId || '');
+        setNotes(data.rsvp.customResponses?.notes || '');
         setCustomAnswers(
           Object.fromEntries(
             customQuestions
@@ -762,9 +763,9 @@ export default function EventPage({ event }: EventPageProps) {
                   </Button>
                   <Button
                     type="button"
-                    variant={selectedStatus === 'not_going' ? 'default' : 'outline'}
-                    onClick={() => setSelectedStatus('not_going')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'not_going' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    variant={selectedStatus === 'cant_go' ? 'default' : 'outline'}
+                    onClick={() => setSelectedStatus('cant_go')}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'cant_go' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Can't Go
                   </Button>

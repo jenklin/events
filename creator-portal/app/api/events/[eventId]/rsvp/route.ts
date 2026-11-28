@@ -22,9 +22,13 @@ const rsvpSchema = z.object({
   guestName: z.string().min(1, 'Name is required'),
   guestEmail: z.string().email('Valid email is required'),
   guestPhone: z.string().optional(),
-  status: z.enum(['going', 'maybe', 'not_going'], {
-    errorMap: () => ({ message: 'Status must be going, maybe, or not_going' }),
-  }),
+  // The DB check constraint's value is 'cant_go'; 'not_going' is accepted as an
+  // alias for pages loaded before the rename.
+  status: z
+    .enum(['going', 'maybe', 'cant_go', 'not_going'], {
+      errorMap: () => ({ message: 'Status must be going, maybe, or cant_go' }),
+    })
+    .transform((s) => (s === 'not_going' ? ('cant_go' as const) : s)),
   plusOnes: z.number().int().min(0).default(0),
   plusOneNames: z.array(z.string()).optional(),
 
@@ -65,6 +69,11 @@ export async function POST(
 
     // Validate request body
     const validatedData = rsvpSchema.parse(body);
+
+    // rsvp_responses has no notes column — notes live in custom_responses.
+    const customResponses: Record<string, any> = { ...(validatedData.customResponses || {}) };
+    const notes = validatedData.notes?.trim();
+    if (notes) customResponses.notes = notes;
 
     // Get event details
     const { data: event, error: eventError } = await supabase
@@ -147,8 +156,7 @@ export async function POST(
           // Song requests live here too (Karaoke Playlist API) — keep them when
           // the RSVP form doesn't send musicContribution.
           music_contribution: validatedData.musicContribution ?? existingRsvp.music_contribution ?? {},
-          custom_responses: validatedData.customResponses || {},
-          notes: validatedData.notes,
+          custom_responses: customResponses,
           updated_at: new Date().toISOString(),
         })
         .eq('id', existingRsvp.id)
@@ -183,8 +191,7 @@ export async function POST(
         bringing_food: validatedData.bringingFood,
         food_items: validatedData.foodItems || [],
         music_contribution: validatedData.musicContribution || {},
-        custom_responses: validatedData.customResponses || {},
-        notes: validatedData.notes,
+        custom_responses: customResponses,
         requires_approval: !!event.require_approval,
         rsvp_source: 'web',
       };
