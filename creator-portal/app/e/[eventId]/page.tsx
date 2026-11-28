@@ -13,7 +13,7 @@
  */
 
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { APPROVED_OR_FILTER } from '@/lib/rsvpApproval';
 import { getPublicEventUrl } from '@/lib/eventSchema';
@@ -206,6 +206,11 @@ export default async function PublicEventPage({ params }: PageProps) {
       requireApproval: event.require_approval,
       allowPlusOnes: event.allow_plus_ones,
       maxPlusOnes: event.max_plus_ones,
+      // Data-driven "Please RSVP by" date: config.rsvpOptions.deadline ("YYYY-MM-DD").
+      // Display-only — late RSVPs are still accepted.
+      deadline: typeof config?.rsvpOptions?.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(config.rsvpOptions.deadline)
+        ? config.rsvpOptions.deadline
+        : null,
       // Data-driven extra questions: config.rsvpOptions.customQuestions
       // [{ name, label, type: text|email|tel|select|textarea, required, options?, placeholder?, help? }].
       // Answers are stored in rsvps.custom_responses[name]. `kakaoId` has its own
@@ -293,7 +298,7 @@ export async function generateMetadata({ params }: PageProps) {
 
   const { data: event } = await supabase
     .from('events')
-    .select('title, description, cover_image_url, event_date, branding')
+    .select('title, description, cover_image_url, event_date, branding, config')
     .eq('event_id', eventId)
     .single();
 
@@ -312,6 +317,29 @@ export async function generateMetadata({ params }: PageProps) {
   // iMessage shows as the preview image when there is no cover image).
   const icon = `/api/events/${encodeURIComponent(eventId)}/icon`;
 
+  // White-label events without a cover image get a generated preview card
+  // (/api/events/[id]/og). Scrapers need an absolute URL: use the event's
+  // custom domain, else the host the request came in on. `v` changes whenever
+  // the card's inputs change, so chat apps' per-image caches never go stale.
+  const customDomain: string | null =
+    typeof event.config?.customDomain === 'string' && event.config.customDomain ? event.config.customDomain : null;
+  const reqHeaders = headers();
+  const host: string | null = customDomain || reqHeaders.get('x-forwarded-host') || reqHeaders.get('host');
+  // Canonical og:url — the vanity domain root when the event has one.
+  const pageUrl: string | null = host
+    ? customDomain ? `https://${customDomain}/` : `https://${host}/e/${encodeURIComponent(eventId)}`
+    : null;
+
+  let previewCard: string | null = null;
+  if (whiteLabel && !event.cover_image_url) {
+    if (host) {
+      const inputs = JSON.stringify([event.title, event.event_date, event.branding?.colors, event.config?.locale, event.config?.customDomain]);
+      let hash = 5381;
+      for (let i = 0; i < inputs.length; i++) hash = ((hash * 33) ^ inputs.charCodeAt(i)) >>> 0;
+      previewCard = `https://${host}/api/events/${encodeURIComponent(eventId)}/og?v=${hash.toString(36)}`;
+    }
+  }
+
   return {
     title: whiteLabel ? title : `${title} - cloudpeers Events`,
     description: event.description || `Join us for ${title}`,
@@ -325,9 +353,14 @@ export async function generateMetadata({ params }: PageProps) {
       },
     }),
     openGraph: {
+      type: 'website',
+      ...(pageUrl && { url: pageUrl }),
       title,
       description: event.description,
-      images: event.cover_image_url ? [event.cover_image_url] : [],
+      images: event.cover_image_url ? [event.cover_image_url] : previewCard ? [{ url: previewCard, width: 1200, height: 630, alt: title }] : [],
     },
+    ...(previewCard && !event.cover_image_url && {
+      twitter: { card: 'summary_large_image', title, images: [previewCard] },
+    }),
   };
 }

@@ -115,7 +115,7 @@ export default function AccessGate({ eventId, title, branding, passwordFirst = f
       <Button
         type="submit"
         disabled={isSubmitting || !email}
-        className="w-full h-12 bg-paradigm-purple hover:opacity-90 text-white"
+        className="w-full h-12 bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white"
       >
         {isSubmitting ? 'Checking…' : 'Continue'}
       </Button>

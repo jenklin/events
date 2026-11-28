@@ -313,6 +313,24 @@ export default function EventPage({ event }: EventPageProps) {
     ));
   };
 
+  // "Please RSVP by" line from event.rsvp.deadline (date-only, parsed as a local
+  // calendar date like formatDate). Year omitted — the deadline is always near the event.
+  const rsvpDeadlineNote = (className: string) => {
+    const deadline: string | null = event.rsvp?.deadline || null;
+    if (!deadline) return null;
+    const d = new Date(`${deadline}T00:00:00`);
+    if (isNaN(d.getTime())) return null;
+    const opts: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
+    return (
+      <p className={className}>
+        Please RSVP by <span className="font-semibold">{d.toLocaleDateString(event.locale || 'en-US', opts)}</span>
+        {event.secondaryLocale && (
+          <span className="block">{d.toLocaleDateString(event.secondaryLocale, opts)}</span>
+        )}
+      </p>
+    );
+  };
+
   const formatTime = (time: string) => {
     if (!time) return '';
     // Only convert plain 24h "HH:MM" / "HH:MM:SS" values (Postgres time
@@ -457,7 +475,8 @@ export default function EventPage({ event }: EventPageProps) {
 
           {event.rsvp.enabled && (
             <div className="mt-8">
-              <Button type="button" onClick={scrollTo('rsvp')} className="h-14 px-8 text-lg bg-paradigm-purple hover:opacity-90 text-white">RSVP Now</Button>
+              <Button type="button" onClick={scrollTo('rsvp')} className="h-14 px-8 text-lg bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">RSVP Now</Button>
+              {!hasRsvp && rsvpDeadlineNote('mt-3 text-sm text-paradigm-muted')}
             </div>
           )}
         </div>
@@ -715,9 +734,10 @@ export default function EventPage({ event }: EventPageProps) {
         {/* RSVP Form */}
         {event.rsvp.enabled && (
           <Card id="rsvp" className="p-6 scroll-mt-24">
-            <h2 className="text-2xl font-bold text-white mb-6">
+            <h2 className={`text-2xl font-bold text-white ${event.rsvp?.deadline && !hasRsvp ? 'mb-2' : 'mb-6'}`}>
               {hasRsvp ? 'Update Your RSVP' : 'RSVP'}
             </h2>
+            {!hasRsvp && rsvpDeadlineNote('mb-6 text-sm text-paradigm-muted')}
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Status Selection */}
@@ -728,7 +748,7 @@ export default function EventPage({ event }: EventPageProps) {
                     type="button"
                     variant={selectedStatus === 'going' ? 'default' : 'outline'}
                     onClick={() => setSelectedStatus('going')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'going' ? 'bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'going' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Going
                   </Button>
@@ -736,7 +756,7 @@ export default function EventPage({ event }: EventPageProps) {
                     type="button"
                     variant={selectedStatus === 'maybe' ? 'default' : 'outline'}
                     onClick={() => setSelectedStatus('maybe')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'maybe' ? 'bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'maybe' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Maybe
                   </Button>
@@ -744,7 +764,7 @@ export default function EventPage({ event }: EventPageProps) {
                     type="button"
                     variant={selectedStatus === 'not_going' ? 'default' : 'outline'}
                     onClick={() => setSelectedStatus('not_going')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'not_going' ? 'bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'not_going' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Can't Go
                   </Button>
@@ -950,7 +970,7 @@ export default function EventPage({ event }: EventPageProps) {
               )}
 
               {/* Submit Button */}
-              <Button type="submit" disabled={!selectedStatus || isSubmitting} className="w-full h-12 bg-paradigm-purple hover:opacity-90 text-white">
+              <Button type="submit" disabled={!selectedStatus || isSubmitting} className="w-full h-12 bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">
                 {isSubmitting ? 'Submitting...' : hasRsvp ? 'Update RSVP' : 'Submit RSVP'}
               </Button>
 
