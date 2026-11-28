@@ -312,7 +312,7 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
                   aria-label="Search for a song"
                   className={inputCls}
                 />
-                <Button type="submit" disabled={searching || !query.trim()} className="h-11 sm:h-auto shrink-0 bg-paradigm-purple hover:opacity-90 text-white">
+                <Button type="submit" disabled={searching || !query.trim()} className="h-11 sm:h-auto shrink-0 bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">
                   {searching ? '…' : looksLikeUrl ? 'Check link' : canSearch ? 'Search' : 'Next'}
                 </Button>
               </form>
@@ -337,7 +337,7 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
                         size="sm"
                         disabled={busy}
                         onClick={() => add({ url: r.url, title: r.title || manualTitle || undefined, artist: r.artist })}
-                        className="shrink-0 bg-paradigm-purple hover:opacity-90 text-white"
+                        className="shrink-0 bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white"
                       >
                         Add
                       </Button>
@@ -377,7 +377,7 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
                           : { title: manualValue, artist: manualArtist || undefined }
                       )
                     }
-                    className="bg-paradigm-purple hover:opacity-90 text-white"
+                    className="bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white"
                   >
                     Add to playlist
                   </Button>

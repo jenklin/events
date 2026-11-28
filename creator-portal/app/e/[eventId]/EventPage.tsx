@@ -475,7 +475,7 @@ export default function EventPage({ event }: EventPageProps) {
 
           {event.rsvp.enabled && (
             <div className="mt-8">
-              <Button type="button" onClick={scrollTo('rsvp')} className="h-14 px-8 text-lg bg-paradigm-purple hover:opacity-90 text-white">RSVP Now</Button>
+              <Button type="button" onClick={scrollTo('rsvp')} className="h-14 px-8 text-lg bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">RSVP Now</Button>
               {!hasRsvp && rsvpDeadlineNote('mt-3 text-sm text-paradigm-muted')}
             </div>
           )}
@@ -748,7 +748,7 @@ export default function EventPage({ event }: EventPageProps) {
                     type="button"
                     variant={selectedStatus === 'going' ? 'default' : 'outline'}
                     onClick={() => setSelectedStatus('going')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'going' ? 'bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'going' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Going
                   </Button>
@@ -756,7 +756,7 @@ export default function EventPage({ event }: EventPageProps) {
                     type="button"
                     variant={selectedStatus === 'maybe' ? 'default' : 'outline'}
                     onClick={() => setSelectedStatus('maybe')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'maybe' ? 'bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'maybe' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Maybe
                   </Button>
@@ -764,7 +764,7 @@ export default function EventPage({ event }: EventPageProps) {
                     type="button"
                     variant={selectedStatus === 'not_going' ? 'default' : 'outline'}
                     onClick={() => setSelectedStatus('not_going')}
-                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'not_going' ? 'bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
+                    className={`h-12 px-1 sm:px-4 ${selectedStatus === 'not_going' ? 'bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white' : ''}`}
                   >
                     Can't Go
                   </Button>
@@ -970,7 +970,7 @@ export default function EventPage({ event }: EventPageProps) {
               )}
 
               {/* Submit Button */}
-              <Button type="submit" disabled={!selectedStatus || isSubmitting} className="w-full h-12 bg-paradigm-purple hover:opacity-90 text-white">
+              <Button type="submit" disabled={!selectedStatus || isSubmitting} className="w-full h-12 bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">
                 {isSubmitting ? 'Submitting...' : hasRsvp ? 'Update RSVP' : 'Submit RSVP'}
               </Button>
 
