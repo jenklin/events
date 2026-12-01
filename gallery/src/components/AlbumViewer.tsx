@@ -11,7 +11,7 @@ type Asset = {
   provider?: string|null
   provider_id: string
   // Server-resolved, provider-agnostic URLs (see lib/photoUrl.ts). Optional so
-  // older API responses still work via the cloudflare fallback below.
+  // older API responses still parse.
   url?: string|null
   thumbUrl?: string|null
   width: number|null
@@ -23,11 +23,6 @@ type Asset = {
   created_at: string
 }
 
-// Fallback only — server now provides a.url / a.thumbUrl. Kept so the gallery
-// keeps rendering Cloudflare assets if it talks to an older API revision.
-function cfFallback(a: Asset): string {
-  return `https://imagedelivery.net/${process.env.NEXT_PUBLIC_CF_IMAGES_HASH}/${a.provider_id}/public`
-}
 type Album = { id: string; title: string; description: string|null; settings: any; event_id?: string|null }
 // The event this album belongs to, IF its host published it to cloudpeers services (read-only projection;
 // never address/password/guests). Drives the "Compose a scene at this event" link-back — the story continues.
@@ -293,7 +288,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
           <button key={a.id} onClick={() => setSelected(a)} className="group relative overflow-hidden rounded-xl bg-paradigm-panel shadow-sm">
             {a.type === 'image' ? (
               <img className="h-48 w-full object-cover transition group-hover:scale-105"
-                   src={a.thumbUrl || a.url || cfFallback(a)}
+                   src={a.thumbUrl || a.url || undefined}
                    alt="" />
             ) : (
               <div className="h-48 w-full grid place-items-center text-sm text-paradigm-muted">Video</div>
@@ -362,7 +357,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
 
           <div className="w-full max-w-5xl rounded-2xl bg-paradigm-panel p-4" onClick={e => e.stopPropagation()}>
             {selected.type === 'image' ? (
-              <img className="w-full h-auto rounded-xl" src={selected.url || cfFallback(selected)} alt="" />
+              <img className="w-full h-auto rounded-xl" src={selected.url || undefined} alt="" />
             ) : (
               <video id="player" className="w-full h-auto rounded-xl" controls src={`${window.location.pathname.split('/a/')[0]}/api/stream/${selected.provider_id}`} />
             )}
