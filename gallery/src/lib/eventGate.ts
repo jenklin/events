@@ -6,8 +6,12 @@
  *   creator-portal/lib/eventAccess.ts with the shared SUPABASE_SERVICE_ROLE_KEY (the gallery is proxied
  *   under the event's own host at /gallery, so the cookies arrive here), or whose proven email is on
  *   the event's allowlist.
- * - Album marked private with no such event: a cloudpeers admin only. Nothing else says who may see it.
- * - Any other album: anyone signed in to the gallery.
+ * - Album that names a registration list (settings.registration_list): people registered there, by proven
+ *   email, and an admin.
+ * - Album marked private with neither: a cloudpeers admin only. Nothing else says who may see it.
+ * - Album of any other event: its host, people who RSVP'd going or maybe (and were approved, where the host
+ *   approves guests), and an admin.
+ * - Album with no event that is not private: anyone signed in to the gallery.
  *
  * Sign-up does not prove an address, so an email counts only when this session's sign-in did
  * (magic link or Google).
@@ -109,7 +113,51 @@ async function gallerySessionIsAdmin(): Promise<boolean> {
 
 const GALLERY_HOME = 'https://events.cloudpeers.com/gallery'
 
-async function ungatedAlbum(albumId: string, isPrivate: boolean): Promise<AlbumGate> {
+/** ilike is for case only: \, % and _ are its wildcards, so escape them. Callers still compare the answer exactly. */
+const likeExactly = (email: string) => email.replace(/[\\%_]/g, '\\$&')
+
+/** RSVP'd going or maybe, and approved where the host approves guests. Any failure is a no. */
+async function hasRsvp(email: string, eventRowId: string): Promise<boolean> {
+  const wanted = email.trim().toLowerCase()
+  const { data, error } = await supabaseAdmin
+    .from('rsvp_responses')
+    .select('guest_email, status, requires_approval, approved_at, decline_reason')
+    .eq('event_id', eventRowId)
+    .ilike('guest_email', likeExactly(wanted))
+    .limit(5)
+  return !error && (data ?? []).some((r) =>
+    typeof r.guest_email === 'string' && r.guest_email.trim().toLowerCase() === wanted &&
+    (r.status === 'going' || r.status === 'maybe') &&
+    // Same rule as creator-portal/lib/rsvpApproval.ts.
+    (!r.requires_approval || (!!r.approved_at && !r.decline_reason)))
+}
+
+/** Is this proven email on the registration list? Any failure is a no. */
+async function isRegistered(email: string, list: string): Promise<boolean> {
+  const wanted = email.trim().toLowerCase()
+  const { data, error } = await supabaseAdmin
+    .from('events_registrations')
+    .select('email')
+    .eq('event_name', list)
+    .ilike('email', likeExactly(wanted))
+    .limit(5)
+  return !error && (data ?? []).some((r) => typeof r.email === 'string' && r.email.trim().toLowerCase() === wanted)
+}
+
+async function openEventAlbum(albumId: string, eventRowId: string, hostEmail: string | null): Promise<AlbumGate> {
+  const email = await provenEmail()
+  const isHost = !!email && !!hostEmail && email.trim().toLowerCase() === hostEmail.trim().toLowerCase()
+  if (isHost || (email && (await hasRsvp(email, eventRowId))) || (await gallerySessionIsAdmin())) return { ok: true }
+  return { ok: false, signInUrl: email ? GALLERY_HOME : `${GALLERY_HOME}/login?albumId=${encodeURIComponent(albumId)}` }
+}
+
+async function ungatedAlbum(albumId: string, isPrivate: boolean, list: string | null): Promise<AlbumGate> {
+  if (list) {
+    const email = await provenEmail()
+    if ((email && (await isRegistered(email, list))) || (await gallerySessionIsAdmin())) return { ok: true }
+    // Signed in but not on the list: home, so the sign-in page is not a loop.
+    return { ok: false, signInUrl: email ? GALLERY_HOME : `${GALLERY_HOME}/login?albumId=${encodeURIComponent(albumId)}` }
+  }
   if (isPrivate) return (await gallerySessionIsAdmin()) ? { ok: true } : { ok: false, signInUrl: GALLERY_HOME }
   if (await isSignedIn()) return { ok: true }
   return { ok: false, signInUrl: `${GALLERY_HOME}/login?albumId=${encodeURIComponent(albumId)}` }
@@ -118,16 +166,19 @@ async function ungatedAlbum(albumId: string, isPrivate: boolean): Promise<AlbumG
 /** Fails closed: if the album's event can't be read, access is denied. */
 export async function checkAlbumAccess(albumId: string): Promise<AlbumGate> {
   const { data: album, error: albumError } = await supabaseAdmin
-    .from('albums').select('event_id, is_private').eq('id', albumId).maybeSingle()
+    .from('albums').select('event_id, is_private, settings').eq('id', albumId).maybeSingle()
   if (albumError) return { ok: false, signInUrl: 'https://events.cloudpeers.com/' }
   if (!album) return { ok: true } // the route answers 404
   const isPrivate = album.is_private !== false
-  if (!album.event_id) return ungatedAlbum(albumId, isPrivate)
+  const named = album.settings?.registration_list
+  const list = typeof named === 'string' && named ? named : null
+  if (!album.event_id) return ungatedAlbum(albumId, isPrivate, list)
 
   const { data: event, error: eventError } = await supabaseAdmin
     .from('events').select('event_id, host_email, config').eq('id', album.event_id).maybeSingle()
   if (eventError) return { ok: false, signInUrl: 'https://events.cloudpeers.com/' }
-  if (!event || event.config?.access?.required !== true) return ungatedAlbum(albumId, isPrivate)
+  if (!event) return ungatedAlbum(albumId, isPrivate, list)
+  if (event.config?.access?.required !== true) return list ? ungatedAlbum(albumId, isPrivate, list) : openEventAlbum(albumId, album.event_id, event.host_email)
 
   const slug: string = event.event_id
   const customDomain = typeof event.config?.customDomain === 'string' ? event.config.customDomain : null
