@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase'
 import { getAssetUrl } from '@/lib/photoUrl'
+import { isSignedIn, onlyAccessible } from '@/lib/eventGate'
 
 // Always render fresh so newly created event galleries show up immediately.
 export const dynamic = 'force-dynamic'
@@ -16,31 +17,32 @@ type Album = {
 
 /**
  * Gallery index — events.cloudpeers.com/gallery
- * Summarizes every album with its distinct event id + album id, links to /a/<albumId>.
- * Private albums still gate behind magic-link when opened; the index only lists titles.
+ * Lists the albums this visitor may open. Signed out: none, with a link to sign in.
  */
 export default async function GalleryIndex() {
   const { data: albumRows } = await supabaseAdmin
     .from('albums')
     .select('id,title,description,is_private,event_id,created_at')
     .order('created_at', { ascending: false })
-  const albums = (albumRows ?? []) as Album[]
+  const albums = await onlyAccessible((albumRows ?? []) as Album[])
+  const signedIn = albums.length > 0 || (await isSignedIn())
 
   // Resolve linked events (no FK embedding — albums.event_id has no constraint).
   const eventIds = Array.from(new Set(albums.map(a => a.event_id).filter(Boolean))) as string[]
-  const eventsById: Record<string, { title: string | null; event_date: string | null }> = {}
+  const eventsById: Record<string, { title: string | null }> = {}
   if (eventIds.length) {
     const { data: events } = await supabaseAdmin
       .from('events')
-      .select('id,title,event_date')
+      .select('id,title')
       .in('id', eventIds)
-    for (const e of events ?? []) eventsById[e.id] = { title: e.title, event_date: e.event_date }
+    for (const e of events ?? []) eventsById[e.id] = { title: e.title }
   }
 
   // Per-album photo count + a cover (first asset). One pass over assets.
   const { data: assetRows } = await supabaseAdmin
     .from('assets')
     .select('album_id,provider,provider_id,type,created_at')
+    .in('album_id', albums.map(a => a.id))
     .order('created_at', { ascending: true })
   const counts: Record<string, number> = {}
   const firstAsset: Record<string, any> = {}
@@ -62,13 +64,21 @@ export default async function GalleryIndex() {
       <header className="mb-8">
         <h1 className="text-3xl font-semibold text-white">Event Galleries</h1>
         <p className="text-paradigm-muted mt-1">
-          Photos from Red Helicopter gatherings. Select an event gallery to view.
+          Photos from events. Select a gallery to view.
         </p>
       </header>
 
       {albums.length === 0 ? (
         <div className="rounded-2xl bg-paradigm-panel p-10 text-center text-paradigm-muted">
-          No galleries yet. Create an event with a photo gallery to see it here.
+          {signedIn ? (
+            'No galleries here for this account.'
+          ) : (
+            <>
+              Photos are private.{' '}
+              <Link href="/login" className="text-paradigm-purple-light hover:text-paradigm-purple font-medium">Sign in</Link>
+              {' '}to see galleries you can open, or use the link in your event invitation.
+            </>
+          )}
         </div>
       ) : (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -95,20 +105,11 @@ export default async function GalleryIndex() {
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-semibold text-white leading-tight">{album.title}</h2>
-                    {album.is_private && (
-                      <span className="shrink-0 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-white/10 text-paradigm-muted">
-                        Private
-                      </span>
-                    )}
                   </div>
                   <p className="text-sm text-paradigm-muted mt-1">
                     {event?.title ? event.title : album.event_id ? 'Linked event' : 'Standalone gallery'}
                     {' · '}{count} photo{count === 1 ? '' : 's'}
                   </p>
-                  <dl className="mt-3 space-y-0.5 text-[11px] font-mono text-paradigm-muted/70">
-                    <div className="truncate">album&nbsp;id: {album.id}</div>
-                    <div className="truncate">event&nbsp;id: {album.event_id ?? '—'}</div>
-                  </dl>
                 </div>
               </Link>
             )

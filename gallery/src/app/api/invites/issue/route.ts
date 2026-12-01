@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { randomBytes } from 'crypto'
+import { requireAdminFromAuthHeader } from '@/lib/adminAuth'
 export async function POST(req: Request) {
+  if (!(await requireAdminFromAuthHeader(req))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   const { albumId, expiresAt, scope } = await req.json()
   if (!albumId) return NextResponse.json({ error: 'albumId required' }, { status: 400 })
   const token = randomBytes(16).toString('base64url')
