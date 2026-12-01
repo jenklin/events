@@ -66,10 +66,10 @@ export function PhotoUpload({ albumId, onUploadComplete, onClose }: PhotoUploadP
         setUploadProgress(prev => ({ ...prev, [file.name]: 'Uploading...' }))
 
         // 2. Upload to Cloudflare
-        await fetch(urlData.upload_url, {
-          method: 'POST',
-          body: file
-        })
+        const form = new FormData()
+        form.append('file', file)
+        const uploadRes = await fetch(urlData.upload_url, { method: 'POST', body: form })
+        if (!uploadRes.ok) throw new Error(`${file.name} was not uploaded. Please try again.`)
 
         setUploadProgress(prev => ({ ...prev, [file.name]: 'Saving...' }))
 
@@ -80,7 +80,7 @@ export function PhotoUpload({ albumId, onUploadComplete, onClose }: PhotoUploadP
           body: JSON.stringify({
             album_id: albumId,
             provider_id: urlData.provider_id,
-            type: 'image',
+            ticket: urlData.ticket,
             original_filename: file.name
           })
         })

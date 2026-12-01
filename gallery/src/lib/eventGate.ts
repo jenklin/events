@@ -65,7 +65,7 @@ function gallerySession() {
 const PROVES_EMAIL = new Set(['otp', 'magiclink', 'oauth'])
 
 /** The signed-in person's email, when this sign-in proved they hold it. */
-async function provenEmail(): Promise<string | null> {
+async function provenUser(): Promise<{ email: string; name: string | null } | null> {
   try {
     const supabase = gallerySession()
     const { data: { user }, error } = await supabase.auth.getUser()
@@ -74,11 +74,20 @@ async function provenEmail(): Promise<string | null> {
     const { data: { session } } = await supabase.auth.getSession()
     const claims = JSON.parse(Buffer.from((session?.access_token || '').split('.')[1] || '', 'base64url').toString())
     const methods: unknown[] = Array.isArray(claims.amr) ? claims.amr.map((m: any) => (typeof m === 'string' ? m : m?.method)) : []
-    return methods.some((m) => typeof m === 'string' && PROVES_EMAIL.has(m)) ? user.email : null
+    if (!methods.some((m) => typeof m === 'string' && PROVES_EMAIL.has(m))) return null
+    const name = user.user_metadata?.full_name
+    return { email: user.email, name: typeof name === 'string' && name ? name : null }
   } catch {
     return null
   }
 }
+
+async function provenEmail(): Promise<string | null> {
+  return (await provenUser())?.email ?? null
+}
+
+/** The person signed in to the gallery, when their email is proven. */
+export const signedInPerson = () => provenUser()
 
 /** Signed in to the gallery with a proven email. Any failure is a no. */
 export async function isSignedIn(): Promise<boolean> {
@@ -147,4 +156,41 @@ export async function checkAssetAccess(assetId: string): Promise<AlbumGate> {
 export async function onlyAccessible<T extends { id: string }>(albums: T[]): Promise<T[]> {
   const gates = await Promise.all(albums.map((a) => checkAlbumAccess(a.id)))
   return albums.filter((_, i) => gates[i].ok)
+}
+
+/**
+ * Who may add to this album: someone who may open it and whose email is proven, by the gallery's sign-in or by
+ * Google at the event's gate. An event-password guest can look but has no identity to credit.
+ */
+export async function albumContributor(albumId: string): Promise<{ email: string; name: string | null } | null> {
+  const { data: album, error } = await supabaseAdmin.from('albums').select('event_id').eq('id', albumId).maybeSingle()
+  if (error || !album || !(await checkAlbumAccess(albumId)).ok) return null
+  const user = await provenUser()
+  if (user) return user
+  if (!album.event_id) return null
+  const { data: event } = await supabaseAdmin.from('events').select('event_id').eq('id', album.event_id).maybeSingle()
+  if (!event?.event_id) return null
+  const slug: string = event.event_id
+  const email = verifyToken(cookies().get(`ep_${slug}`)?.value, slug, (e) => `photos|${e}|${slug}`)
+  return email && email.includes('@') ? { email, name: null } : null
+}
+
+const TICKET_TTL_S = 60 * 60
+
+const ticketMac = (message: string) =>
+  crypto.createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY || '').update(`upload|${message}`).digest('hex')
+
+/** Ties an upload the gallery issued to one album and one person, so confirm can't be given someone else's photo id. */
+export function signUploadTicket(albumId: string, providerId: string, email: string, now = Date.now()): string {
+  const exp = Math.floor(now / 1000) + TICKET_TTL_S
+  return `${exp}.${ticketMac(`${albumId}|${providerId}|${email}|${exp}`)}`
+}
+
+export function verifyUploadTicket(ticket: unknown, albumId: string, providerId: string, email: string, now = Date.now()): boolean {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || typeof ticket !== 'string') return false
+  const [exp, mac = ''] = ticket.split('.')
+  if (!(Number(exp) > now / 1000)) return false
+  const a = Buffer.from(mac)
+  const b = Buffer.from(ticketMac(`${albumId}|${providerId}|${email}|${exp}`))
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
 }

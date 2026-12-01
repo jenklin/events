@@ -80,7 +80,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
     const basePath = window.location.pathname.split('/a/')[0] || ''
 
     // Check if user is authenticated and get their email
-    fetch(`${basePath}/api/auth/me`)
+    fetch(`${basePath}/api/auth/me?albumId=${albumId}`)
       .then(r => {
         if (r.ok) {
           setIsAuthenticated(true)
