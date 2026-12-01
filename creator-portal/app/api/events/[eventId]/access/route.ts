@@ -6,16 +6,21 @@
  *                              config.access.allowedEmails)
  *   { supabaseAccessToken }  — Google sign-in via Supabase Auth; the signed-in
  *                              account's email must be on the allowlist
+ * The password, and a sign-in that proves the mailbox, also set the photo cookie.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import {
+  ACCESS_COOKIE_OPTIONS,
   accessCookieName,
   hashEventPassword,
   isEmailAllowed,
   PASSWORD_GUEST,
+  photoCookieName,
   signAccessToken,
+  signInProvesEmail,
+  signPhotoToken,
 } from '@/lib/eventAccess';
 
 export const dynamic = 'force-dynamic';
@@ -44,14 +49,16 @@ export async function POST(req: NextRequest, props: { params: Promise<{ eventId:
         response.cookies.set(
           accessCookieName(event.event_id),
           signAccessToken(PASSWORD_GUEST, event.event_id),
-          { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 180 }
+          ACCESS_COOKIE_OPTIONS
         );
+        response.cookies.set(photoCookieName(event.event_id), signPhotoToken(PASSWORD_GUEST, event.event_id), ACCESS_COOKIE_OPTIONS);
         return response;
       }
       return NextResponse.json({ error: 'Incorrect event password.' }, { status: 403 });
     }
 
     let email: string | null = null;
+    let proven = false;
 
     if (typeof body.supabaseAccessToken === 'string' && body.supabaseAccessToken) {
       const { data: userData, error: userError } = await supabase.auth.getUser(
@@ -61,6 +68,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ eventId:
         return NextResponse.json({ error: 'Sign-in could not be verified' }, { status: 401 });
       }
       email = userData.user.email;
+      proven = signInProvesEmail(body.supabaseAccessToken);
     } else if (typeof body.email === 'string') {
       email = body.email;
     }
@@ -79,14 +87,16 @@ export async function POST(req: NextRequest, props: { params: Promise<{ eventId:
       );
     }
 
+    if (body.photos === true && !proven) {
+      return NextResponse.json({ error: 'Photos need a Google sign-in or the event password.' }, { status: 403 });
+    }
+
     const response = NextResponse.json({ ok: true, email: email.trim().toLowerCase() });
-    response.cookies.set(accessCookieName(event.event_id), signAccessToken(email, event.event_id), {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 180, // stay signed in through the event
-    });
+    // Stay signed in through the event.
+    response.cookies.set(accessCookieName(event.event_id), signAccessToken(email, event.event_id), ACCESS_COOKIE_OPTIONS);
+    if (proven) {
+      response.cookies.set(photoCookieName(event.event_id), signPhotoToken(email, event.event_id), ACCESS_COOKIE_OPTIONS);
+    }
     return response;
   } catch (error: any) {
     console.error('Error verifying event access:', error);

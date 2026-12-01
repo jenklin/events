@@ -17,7 +17,7 @@ import { cookies, headers } from 'next/headers';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { APPROVED_OR_FILTER } from '@/lib/rsvpApproval';
 import { getPublicEventUrl } from '@/lib/eventSchema';
-import { accessCookieName, verifyAccessToken } from '@/lib/eventAccess';
+import { accessCookieName, photoCookieName, photosOpen, verifyAccessToken } from '@/lib/eventAccess';
 import EventPage from './EventPage';
 import AccessGate from './AccessGate';
 
@@ -30,6 +30,7 @@ interface PageProps {
   params: Promise<{
     eventId: string;
   }>;
+  searchParams?: Promise<{ photos?: string | string[] }>;
 }
 
 // Server component to fetch event data
@@ -53,6 +54,8 @@ export default async function PublicEventPage(props: PageProps) {
   // valid access cookie for this event is present. Admin pre-populates
   // config.access.allowedEmails; Google sign-in must also resolve to one.
   let verifiedEmail: string | null = null;
+  const photosParam = (await props.searchParams)?.photos;
+  const photosAlbumId = typeof photosParam === 'string' && /^[0-9a-f-]{36}$/i.test(photosParam) ? photosParam : undefined;
   if (event.config?.access?.required === true) {
     const token = (await cookies()).get(accessCookieName(event.event_id))?.value;
     verifiedEmail = token ? verifyAccessToken(token, event.event_id) : null;
@@ -64,6 +67,20 @@ export default async function PublicEventPage(props: PageProps) {
           branding={event.branding || {}}
           // No invite list but a password → lead with the password option.
           passwordFirst={!!event.password_hash && !(event.config?.access?.allowedEmails?.length > 0)}
+          photosAlbumId={photosAlbumId}
+          hasPassword={!!event.password_hash}
+        />
+      );
+    }
+    // The gallery sends guests back here for photos: an email typed on this device is not enough.
+    if (photosAlbumId && !photosOpen((await cookies()).get(photoCookieName(event.event_id))?.value, token, event.event_id)) {
+      return (
+        <AccessGate
+          eventId={event.event_id}
+          title={event.title}
+          branding={event.branding || {}}
+          photosAlbumId={photosAlbumId}
+          hasPassword={!!event.password_hash}
         />
       );
     }

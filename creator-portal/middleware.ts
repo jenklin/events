@@ -66,7 +66,7 @@ export async function middleware(req: NextRequest) {
       new URL(`/api/events/${encodeURIComponent(eventId)}/icon?size=${size}`, req.url)
     );
   }
-  return NextResponse.rewrite(new URL(`/e/${eventId}`, req.url));
+  return NextResponse.rewrite(new URL(`/e/${eventId}${req.nextUrl.search}`, req.url));
 }
 
 // The landing path needs domain resolution, plus the root icon paths so a

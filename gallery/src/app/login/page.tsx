@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { createBrowserClient } from '@supabase/ssr'
 import { Footer } from '@/components/Footer'
 
 function LoginForm() {
@@ -10,7 +11,7 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [content, setContent] = useState({
     title: 'Your Memories Await',
-    subtitle: 'Sign in to see photos from our Red Helicopter gathering'
+    subtitle: 'Sign in to see photos from your event'
   })
   const searchParams = useSearchParams()
   const albumId = searchParams.get('albumId') || 'ffd8e9fc-cea4-4c8c-9918-9af167a7304d'
@@ -73,6 +74,17 @@ function LoginForm() {
     }
   }
 
+  const signInWithGoogle = async () => {
+    setError('')
+    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+    const base = process.env.NEXT_PUBLIC_APP_URL || 'https://events.cloudpeers.com/gallery'
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${base}/auth/callback${searchParams.get('albumId') ? `?albumId=${encodeURIComponent(albumId)}` : '?home=1'}` },
+    })
+    if (oauthError) setError('Google sign-in did not start. Please try again.')
+  }
+
   return (
     <div className="min-h-screen bg-paradigm-deep-black bg-gradient-to-br from-paradigm-deep-black via-[#0b0a14] to-paradigm-deep-black flex flex-col">
       <div className="flex-1 flex items-center justify-center px-4 py-8">
@@ -91,6 +103,14 @@ function LoginForm() {
                 <p className="text-paradigm-muted">{content.subtitle}</p>
               </div>
 
+              <button
+                type="button"
+                onClick={signInWithGoogle}
+                className="w-full py-3 mb-6 rounded-lg font-semibold border border-white/20 text-white hover:border-white/40 transition"
+              >
+                Continue with Google
+              </button>
+
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium text-paradigm-text mb-2">
@@ -106,7 +126,7 @@ function LoginForm() {
                     className="w-full px-4 py-3 bg-paradigm-dark border border-white/10 rounded-lg focus:ring-2 focus:ring-paradigm-purple focus:border-transparent outline-none text-white placeholder:text-paradigm-muted"
                   />
                   <p className="mt-2 text-sm text-paradigm-muted">
-                    Use the email you registered with on seoul.redheli.com, beta.redheli.com, or hover.redheli.com
+                    Use the email you registered with
                   </p>
                 </div>
 
@@ -143,8 +163,8 @@ function LoginForm() {
               <div className="mt-6 pt-6 border-t border-white/10">
                 <p className="text-sm text-paradigm-muted text-center">
                   Don't have access?{' '}
-                  <a href="https://seoul.redheli.com#register" className="text-paradigm-purple-light hover:text-paradigm-purple font-medium">
-                    Register here
+                  <a href="https://events.cloudpeers.com/events" className="text-paradigm-purple-light hover:text-paradigm-purple font-medium">
+                    See events
                   </a>
                 </p>
               </div>

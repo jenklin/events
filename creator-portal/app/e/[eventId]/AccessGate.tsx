@@ -20,6 +20,9 @@ interface AccessGateProps {
     colors?: { primary?: string; secondary?: string };
   };
   passwordFirst?: boolean;
+  /** Set when the gallery sent the guest here: prove who you are, then back to this album. */
+  photosAlbumId?: string;
+  hasPassword?: boolean;
 }
 
 function getSupabaseBrowser() {
@@ -29,7 +32,7 @@ function getSupabaseBrowser() {
   return createClient(url, anonKey);
 }
 
-export default function AccessGate({ eventId, title, branding, passwordFirst = false }: AccessGateProps) {
+export default function AccessGate({ eventId, title, branding, passwordFirst = false, photosAlbumId, hasPassword = true }: AccessGateProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,11 +49,12 @@ export default function AccessGate({ eventId, title, branding, passwordFirst = f
       const res = await fetch(`/api/events/${eventId}/access`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(photosAlbumId ? { ...payload, photos: true } : payload),
       });
       const data = await res.json();
       if (res.ok) {
-        window.location.reload();
+        if (photosAlbumId) window.location.assign(`/gallery/a/${photosAlbumId}`);
+        else window.location.reload();
       } else {
         setError(data.error || 'Access check failed. Please try again.');
       }
@@ -157,20 +161,24 @@ export default function AccessGate({ eventId, title, branding, passwordFirst = f
         )}
         <h1 className="text-2xl font-bold text-white mb-2 whitespace-pre-line">{title}</h1>
         <p className="text-paradigm-muted mb-6">
-          This is a private event. Enter the email your invitation was sent to, the event
-          password, or sign in with Google. First time here? Use the event password, then RSVP
-          to register.
+          {photosAlbumId
+            ? `Photos are private. Continue with the Google account your invitation was sent to${hasPassword ? ', or enter the event password' : ''}.`
+            : 'This is a private event. Enter the email your invitation was sent to, the event password, or sign in with Google. First time here? Use the event password, then RSVP to register.'}
         </p>
 
-        {passwordFirst ? passwordForm : emailForm}
+        {photosAlbumId ? (hasPassword && passwordForm) : passwordFirst ? passwordForm : emailForm}
 
-        <div className="flex items-center gap-3 my-5">
-          <div className="flex-1 border-t border-white/10" />
-          <span className="text-xs text-paradigm-muted">or</span>
-          <div className="flex-1 border-t border-white/10" />
-        </div>
+        {!photosAlbumId && (
+          <>
+            <div className="flex items-center gap-3 my-5">
+              <div className="flex-1 border-t border-white/10" />
+              <span className="text-xs text-paradigm-muted">or</span>
+              <div className="flex-1 border-t border-white/10" />
+            </div>
 
-        {passwordFirst ? emailForm : passwordForm}
+            {passwordFirst ? emailForm : passwordForm}
+          </>
+        )}
 
         <div className="flex items-center gap-3 my-5">
           <div className="flex-1 border-t border-white/10" />
