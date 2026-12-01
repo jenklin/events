@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { createBrowserClient } from '@supabase/ssr'
 import { Footer } from '@/components/Footer'
 
 function LoginForm() {
@@ -73,6 +74,17 @@ function LoginForm() {
     }
   }
 
+  const signInWithGoogle = async () => {
+    setError('')
+    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+    const base = process.env.NEXT_PUBLIC_APP_URL || 'https://events.cloudpeers.com/gallery'
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${base}/auth/callback${searchParams.get('albumId') ? `?albumId=${encodeURIComponent(albumId)}` : '?home=1'}` },
+    })
+    if (oauthError) setError('Google sign-in did not start. Please try again.')
+  }
+
   return (
     <div className="min-h-screen bg-paradigm-deep-black bg-gradient-to-br from-paradigm-deep-black via-[#0b0a14] to-paradigm-deep-black flex flex-col">
       <div className="flex-1 flex items-center justify-center px-4 py-8">
@@ -90,6 +102,14 @@ function LoginForm() {
                 <h1 className="text-3xl font-bold text-white mb-2">{content.title}</h1>
                 <p className="text-paradigm-muted">{content.subtitle}</p>
               </div>
+
+              <button
+                type="button"
+                onClick={signInWithGoogle}
+                className="w-full py-3 mb-6 rounded-lg font-semibold border border-white/20 text-white hover:border-white/40 transition"
+              >
+                Continue with Google
+              </button>
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>

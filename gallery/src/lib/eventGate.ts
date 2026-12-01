@@ -1,10 +1,11 @@
 /**
  * Photo gate. No album, title or photo is shown without sign-in.
  *
- * - Album of an event that requires sign-in (config.access.required): people who passed that
- *   event's sign-in (cookie `ea_<event slug>`, HMAC-signed by creator-portal/lib/eventAccess.ts
- *   with the shared SUPABASE_SERVICE_ROLE_KEY; the gallery is proxied under the event's own host
- *   at /gallery, so the cookie arrives here), or whose proven email is on the event's allowlist.
+ * - Album of an event that requires sign-in (config.access.required): people who proved who they are
+ *   at that event's gate (photo cookie `ep_<event slug>`, or the event password), HMAC-signed by
+ *   creator-portal/lib/eventAccess.ts with the shared SUPABASE_SERVICE_ROLE_KEY (the gallery is proxied
+ *   under the event's own host at /gallery, so the cookies arrive here), or whose proven email is on
+ *   the event's allowlist.
  * - Album marked private with no such event: a cloudpeers admin only. Nothing else says who may see it.
  * - Any other album: anyone signed in to the gallery.
  *
@@ -19,20 +20,26 @@ import { supabaseAdmin, noStoreFetch } from '@/lib/supabase'
 
 export type AlbumGate = { ok: true } | { ok: false; signInUrl: string }
 
-function verifyEventAccessToken(token: string, eventSlug: string): string | null {
+function verifyToken(token: string | undefined, eventSlug: string, message: (who: string) => string): string | null {
   try {
     const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-    if (!secret) return null
+    if (!secret || !token) return null
     const { e, id, mac } = JSON.parse(Buffer.from(token, 'base64url').toString())
     if (id !== eventSlug || typeof e !== 'string' || typeof mac !== 'string') return null
-    const expected = crypto.createHmac('sha256', secret).update(`${e}|${id}`).digest('hex')
     const a = Buffer.from(mac)
-    const b = Buffer.from(expected)
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null
-    return e
+    const b = Buffer.from(crypto.createHmac('sha256', secret).update(message(e)).digest('hex'))
+    return a.length === b.length && crypto.timingSafeEqual(a, b) ? e : null
   } catch {
     return null
   }
+}
+
+/** The photo cookie, or an event-password entry. An email typed at the event's gate is neither. */
+function eventPhotoProof(photoCookie: string | undefined, accessCookie: string | undefined, slug: string): boolean {
+  return (
+    verifyToken(photoCookie, slug, (e) => `photos|${e}|${slug}`) !== null ||
+    verifyToken(accessCookie, slug, (e) => `${e}|${slug}`) === 'password-guest'
+  )
 }
 
 function isEmailAllowed(email: string, event: { host_email?: string | null; config?: any }): boolean {
@@ -116,11 +123,11 @@ export async function checkAlbumAccess(albumId: string): Promise<AlbumGate> {
   const slug: string = event.event_id
   const customDomain = typeof event.config?.customDomain === 'string' ? event.config.customDomain : null
   const signInUrl = customDomain
-    ? `https://${customDomain}/`
-    : `https://events.cloudpeers.com/e/${encodeURIComponent(slug)}`
+    ? `https://${customDomain}/?photos=${encodeURIComponent(albumId)}`
+    : `https://events.cloudpeers.com/e/${encodeURIComponent(slug)}?photos=${encodeURIComponent(albumId)}`
 
-  const token = cookies().get(`ea_${slug}`)?.value
-  if (token && verifyEventAccessToken(token, slug)) return { ok: true }
+  const store = cookies()
+  if (eventPhotoProof(store.get(`ep_${slug}`)?.value, store.get(`ea_${slug}`)?.value, slug)) return { ok: true }
 
   const email = await provenEmail()
   if (email && isEmailAllowed(email, event)) return { ok: true }
