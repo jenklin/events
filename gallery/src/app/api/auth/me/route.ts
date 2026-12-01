@@ -1,60 +1,12 @@
 import { NextResponse } from 'next/server'
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { cookies } from 'next/headers'
-import { noStoreFetch } from '@/lib/supabase'
+import { albumContributor, signedInPerson } from '@/lib/eventGate'
 
-export async function GET() {
-  const cookieStore = await cookies()
+export const dynamic = 'force-dynamic'
 
-  // Create Supabase client with SSR support
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      global: { fetch: noStoreFetch },
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value, ...options })
-          } catch (error) {
-            // Handle cookie setting errors during response construction
-          }
-        },
-        remove(name: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value: '', ...options })
-          } catch (error) {
-            // Handle cookie removal errors during response construction
-          }
-        },
-      },
-    }
-  )
-
-  try {
-    // Get current user from session
-    const { data: { user }, error } = await supabase.auth.getUser()
-
-    if (error || !user) {
-      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
-    }
-
-    // Extract name from user metadata (stored during magic link creation)
-    const userName = user.user_metadata?.full_name || null
-
-    return NextResponse.json({
-      email: user.email,
-      name: userName
-    })
-
-  } catch (error) {
-    console.error('Get user error:', error)
-    return NextResponse.json(
-      { error: 'Failed to get user' },
-      { status: 500 }
-    )
-  }
+/** The signed-in person; with ?albumId=, also someone Google-proven at that album's event gate. */
+export async function GET(req: Request) {
+  const albumId = new URL(req.url).searchParams.get('albumId')
+  const who = albumId ? await albumContributor(albumId) : await signedInPerson()
+  if (!who) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+  return NextResponse.json(who)
 }

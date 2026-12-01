@@ -17,6 +17,7 @@
  */
 
 import { generateSignedUrl } from './gcsSignedUrls'
+import { cloudflareImageUrl } from './cloudflareSignedUrls'
 
 export type AssetProvider = 'cloudflare-images' | 'cloudflare-stream' | 'gcs'
 
@@ -34,7 +35,7 @@ function resolveProvider(asset: ResolvableAsset): AssetProvider {
 }
 
 function cloudflareImagesUrl(providerId: string, variant: string): string {
-  return `https://imagedelivery.net/${CF_IMAGES_HASH}/${providerId}/${variant}`
+  return cloudflareImageUrl(CF_IMAGES_HASH || '', providerId, { variant, key: process.env.CF_IMAGES_SIGNING_KEY })
 }
 
 function cloudflareStreamUrl(providerId: string): string {
@@ -67,16 +68,9 @@ export async function getAssetUrl(
 }
 
 /**
- * Resolve a thumbnail URL for grid display.
- * Cloudflare Images uses the same delivery host with a 'thumbnail' variant
- * (falls back to 'public' implicitly if that variant isn't defined on the
- * account). GCS/Stream reuse getAssetUrl for now.
+ * Resolve a thumbnail URL for grid display. The account has no smaller Cloudflare variant, so the grid uses
+ * the same one (1366 px wide, metadata stripped).
  */
 export async function getThumbUrl(asset: ResolvableAsset): Promise<string> {
-  const provider = resolveProvider(asset)
-
-  if (provider === 'cloudflare-images') {
-    return cloudflareImagesUrl(asset.provider_id, 'thumbnail')
-  }
   return getAssetUrl(asset)
 }

@@ -7,6 +7,8 @@ export const CF_IMAGES_ACCOUNT_HASH = process.env.CF_IMAGES_ACCOUNT_HASH!
 export async function cfImagesCreateDirectUpload(filename: string, metadata?: Record<string,string>) {
   // Cloudflare Images v2 API requires form data, not JSON
   const formData = new FormData()
+  // New photos open only through a signed link.
+  formData.append('requireSignedURLs', 'true')
   if (metadata) {
     formData.append('metadata', JSON.stringify(metadata))
   }

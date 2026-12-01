@@ -17,13 +17,5 @@ export async function GET(_: Request, props: { params: Promise<{ assetId: string
 
   // Provider-agnostic: resolves Cloudflare Images, Cloudflare Stream, or a
   // signed GCS URL based on asset.provider (defaults to cloudflare-images).
-  let url = await getAssetUrl(asset)
-
-  // For Cloudflare Images add the download hint so the browser saves the file.
-  const provider = asset.provider || 'cloudflare-images'
-  if (provider === 'cloudflare-images') {
-    url += (url.includes('?') ? '&' : '?') + 'download=true'
-  }
-
-  return NextResponse.redirect(url)
+  return NextResponse.redirect(await getAssetUrl(asset))
 }

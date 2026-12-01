@@ -12,6 +12,8 @@
  * exists. No requester (anonymous export) ⇒ nothing is owned ⇒ everything withheld.
  */
 
+import { cloudflareImageUrl, PHOTO_LINK_TTL_S } from './cloudflareImageUrl';
+
 export interface GalleryAlbumRow { id: string; event_id: string | null; title?: string | null; is_private?: boolean | null }
 export interface GalleryAssetRow {
   id: string;
@@ -41,6 +43,8 @@ export interface GalleryLayerInput {
   requesterEmail: string | null;
   /** Cloudflare Images delivery hash (NEXT_PUBLIC_CF_IMAGES_HASH); absent ⇒ image assets are withheld `provider_not_configured`. */
   cfImagesHash?: string | null;
+  /** Cloudflare Images signing key; with it, image links are signed and expire (media[].ttl_s). */
+  cfSigningKey?: string | null;
   distanceM?: number;
 }
 
@@ -81,7 +85,7 @@ export function isOwn(a: GalleryAssetRow, requesterEmail: string | null, hostEma
   return norm(hostEmail) === req;
 }
 
-export function providerUrl(a: GalleryAssetRow, cfImagesHash?: string | null): { ok: true; url: string; mime: string; kind: 'image' | 'video' } | { ok: false; reason: WithheldReason } {
+export function providerUrl(a: GalleryAssetRow, cfImagesHash?: string | null, cfSigningKey?: string | null): { ok: true; url: string; mime: string; kind: 'image' | 'video'; ttl_s?: number } | { ok: false; reason: WithheldReason } {
   const provider = a.provider || 'cloudflare-images';
   const kind = a.type === 'video' ? 'video' : a.type === 'image' || !a.type ? 'image' : null;
   if (!kind) return { ok: false, reason: 'unsupported_kind' };
@@ -90,7 +94,7 @@ export function providerUrl(a: GalleryAssetRow, cfImagesHash?: string | null): {
       return { ok: true, kind: 'video', url: `https://videodelivery.net/${a.provider_id}/manifest/video.m3u8`, mime: 'application/vnd.apple.mpegurl' };
     case 'cloudflare-images':
       if (!cfImagesHash) return { ok: false, reason: 'provider_not_configured' };
-      return { ok: true, kind: 'image', url: `https://imagedelivery.net/${cfImagesHash}/${a.provider_id}/public`, mime: 'image/jpeg' };
+      return { ok: true, kind: 'image', url: cloudflareImageUrl(cfImagesHash, a.provider_id, { key: cfSigningKey || undefined }), ...(cfSigningKey ? { ttl_s: PHOTO_LINK_TTL_S } : {}), mime: 'image/jpeg' };
     case 'gcs':
     default:
       // The events service holds no GCS signer; the gallery app does. Named, not silent.
@@ -99,7 +103,7 @@ export function providerUrl(a: GalleryAssetRow, cfImagesHash?: string | null): {
 }
 
 export function selectGalleryLayer(input: GalleryLayerInput): { has_layer: false; reason: string } | GalleryLayerResponse {
-  const { event, album, assets, requesterEmail, cfImagesHash } = input;
+  const { event, album, assets, requesterEmail, cfImagesHash, cfSigningKey } = input;
   if (!assets.length) return { has_layer: false, reason: 'no_assets' };
   const media: GalleryLayerResponse['media'] = [];
   const withheld: WithheldEntry[] = [];
@@ -110,10 +114,10 @@ export function selectGalleryLayer(input: GalleryLayerInput): { has_layer: false
       withheld.push({ layer_id: a.id, kind: kindGuess, reason: 'not_owned', ...(uploaderOf(a)?.name ? { attribution: uploaderOf(a)!.name } : {}) });
       continue;
     }
-    const u = providerUrl(a, cfImagesHash);
+    const u = providerUrl(a, cfImagesHash, cfSigningKey);
     if (!u.ok) { withheld.push({ layer_id: a.id, kind: kindGuess, reason: u.reason }); continue; }
     contributor = contributor ?? uploaderOf(a)?.name ?? (norm(event.hostEmail) === norm(requesterEmail) ? 'the host' : undefined);
-    media.push({ kind: u.kind, url: u.url, mime: u.mime, role: 'gallery', provenance: 'attested', ...(a.original_filename ? { caption: a.original_filename } : {}) });
+    media.push({ kind: u.kind, url: u.url, mime: u.mime, role: 'gallery', provenance: 'attested', ...(a.original_filename ? { caption: a.original_filename } : {}), ...(u.ttl_s ? { ttl_s: u.ttl_s } : {}) });
   }
   const own = media.length;
   const total = assets.length;

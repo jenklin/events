@@ -133,6 +133,7 @@ export async function POST(req: NextRequest) {
         event: { rowId: near.rowId, title: near.projection.title, date: near.projection.date, venueName: near.projection.venueName, coordinates: near.projection.coordinates!, hostEmail: near.hostEmail },
         album, assets: (assets ?? []) as any, requesterEmail,
         cfImagesHash: process.env.NEXT_PUBLIC_CF_IMAGES_HASH || process.env.CF_IMAGES_HASH || null,
+        cfSigningKey: process.env.CF_IMAGES_SIGNING_KEY || null,
         distanceM: near.d,
       });
       return NextResponse.json(layer);
