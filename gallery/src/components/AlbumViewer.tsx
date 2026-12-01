@@ -35,7 +35,7 @@ type PublishedEvent = { slug: string; title: string; date?: string; venueName?: 
 const EVENTS_PUBLIC_BASE = process.env.NEXT_PUBLIC_EVENTS_PUBLIC_BASE || 'https://events.cloudpeers.com/api/events/public'
 const LAB_COMPOSE_URL = process.env.NEXT_PUBLIC_LAB_COMPOSE_URL || 'https://cloudpeers.com/labs/ai-human-spaces'
 
-export default function AlbumViewer({ albumId }: { albumId: string }) {
+export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: string; whiteLabel?: boolean }) {
   const [album, setAlbum] = useState<Album|null>(null)
   const [publishedEvent, setPublishedEvent] = useState<PublishedEvent|null>(null)
   const [assets, setAssets] = useState<Asset[]>([])
@@ -192,7 +192,7 @@ export default function AlbumViewer({ albumId }: { albumId: string }) {
   }, [assets, filter, currentUserEmail])
 
   return (
-    <div>
+    <div className="flex min-h-[calc(100dvh-3rem)] flex-col">
       {/* Back navigation button. Event-linked albums set settings.backUrl (and
           optionally settings.backButtonText) so "back" returns to the event
           page; the legacy /login destination is only the fallback. */}
@@ -228,28 +228,14 @@ export default function AlbumViewer({ albumId }: { albumId: string }) {
             </a>
           )}
           <UserMenu basePath={typeof window !== 'undefined' ? window.location.pathname.split('/a/')[0] : ''} />
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-full" style={{background: `var(--brand-color)`}}/>
-            <div className="h-6 w-6 rounded-full" style={{background: `var(--brand-accent)`}}/>
-          </div>
+          {!whiteLabel && (
+            <div className="flex items-center gap-2">
+              <div className="h-6 w-6 rounded-full" style={{background: `var(--brand-color)`}}/>
+              <div className="h-6 w-6 rounded-full" style={{background: `var(--brand-accent)`}}/>
+            </div>
+          )}
         </div>
       </header>
-
-      {/* Compose a scene at this event — only when the host published the event; the story continues after the date */}
-      {publishedEvent && (
-        <div className="mb-6 rounded-lg border border-white/10 px-4 py-3 text-sm" data-testid="compose-at-event">
-          <span className="text-paradigm-muted">The story continues — </span>
-          <a
-            href={`${LAB_COMPOSE_URL}?event=${encodeURIComponent(publishedEvent.slug)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-white"
-          >
-            compose a scene at {publishedEvent.title}
-          </a>
-          <span className="text-paradigm-muted"> — your moment anchors where it happened and joins what others shared.</span>
-        </div>
-      )}
 
       {/* Who Was There That Night - Community feature */}
       {album?.title && <AttendeeList eventName={album.title} />}
@@ -413,8 +399,25 @@ export default function AlbumViewer({ albumId }: { albumId: string }) {
         />
       )}
 
-      {/* Footer with version */}
-      <Footer />
+      {/* Compose a scene at this event — only when the host published the event; the story continues after the date.
+          The padding keeps it clear of the fixed upload button on small screens. */}
+      {publishedEvent && (
+        <p className="mt-auto pt-12 pb-24 sm:pb-2 sm:px-48 text-center text-balance text-xs text-paradigm-muted/70" data-testid="compose-at-event">
+          The story continues —{' '}
+          <a
+            href={`${LAB_COMPOSE_URL}?event=${encodeURIComponent(publishedEvent.slug)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-white"
+          >
+            compose a scene at {publishedEvent.title}
+          </a>
+          {' '}— your moment anchors where it happened and joins what others shared.
+        </p>
+      )}
+
+      {/* Footer with version; a host's own domain carries none */}
+      {!whiteLabel && <Footer />}
     </div>
   )
 }
