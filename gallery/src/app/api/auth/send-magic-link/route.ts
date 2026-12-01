@@ -83,16 +83,10 @@ export async function POST(req: Request) {
         .maybeSingle()
     ])
 
-    // Debug logging
-    console.log('Seoul query:', seoulReg.error ? `Error: ${seoulReg.error.message}` : `Found: ${seoulReg.data}`)
-    console.log('Beta query:', betaReg.error ? `Error: ${betaReg.error.message}` : `Found: ${betaReg.data}`)
-    console.log('Hover query:', hoverReg.error ? `Error: ${hoverReg.error.message}` : `Found: ${hoverReg.data}`)
-
     // Check if email found in any source
     const userRecord = seoulReg.data || betaReg.data || hoverReg.data
 
     if (!userRecord) {
-      console.log('No user found in any table for:', email.toLowerCase())
       return NextResponse.json(
         { error: 'Email not found. Please register for the event first.' },
         { status: 404 }
@@ -129,8 +123,6 @@ export async function POST(req: Request) {
           { status: 500 }
         )
       }
-
-      console.log('Magic link sent via Supabase to:', email)
 
       return NextResponse.json({
         success: true,

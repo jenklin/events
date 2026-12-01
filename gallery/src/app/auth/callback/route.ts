@@ -10,8 +10,6 @@ export async function GET(request: Request) {
   const code = searchParams.get('code')
   const albumId = searchParams.get('albumId') || 'ffd8e9fc-cea4-4c8c-9918-9af167a7304d'
 
-  console.log('Callback - code:', code?.substring(0, 10) + '...', 'albumId:', albumId)
-
   if (!code) {
     console.error('Missing code parameter')
     return NextResponse.redirect(`${APP_URL}/login?error=missing_code`)
@@ -56,11 +54,10 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${APP_URL}/login?error=invalid_code`)
     }
 
-    console.log('Authenticated user:', user.email)
 
     // Supabase has automatically set session cookies
     // Just redirect to the album page
-    return NextResponse.redirect(`${APP_URL}/a/${albumId}`)
+    return NextResponse.redirect(searchParams.get('home') ? APP_URL : `${APP_URL}/a/${albumId}`)
 
   } catch (error) {
     console.error('Auth callback error:', error)

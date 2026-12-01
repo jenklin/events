@@ -45,6 +45,53 @@ export function verifyAccessToken(token: string, eventId: string): string | null
  * password rather than an identified email. Never a real address. */
 export const PASSWORD_GUEST = 'password-guest';
 
+/**
+ * Photo proof: a second cookie, set only when the guest proved who they are (a Google or emailed-link
+ * sign-in on the guest list) or entered the event password. Typing an invited email opens the event
+ * page but not its photos. The gallery (gallery/src/lib/eventGate.ts) reads this cookie; the MAC is
+ * over a different message than the access token's, so neither can stand in for the other.
+ */
+export const photoCookieName = (eventId: string) => `ep_${eventId}`;
+
+const photoMac = (who: string, eventId: string) =>
+  crypto.createHmac('sha256', secret()).update(`photos|${who}|${eventId}`).digest('hex');
+
+export function signPhotoToken(who: string, eventId: string): string {
+  const e = who.trim().toLowerCase();
+  return Buffer.from(JSON.stringify({ e, id: eventId, mac: photoMac(e, eventId) })).toString('base64url');
+}
+
+export function verifyPhotoToken(token: string | undefined, eventId: string): string | null {
+  try {
+    const { e, id, mac } = JSON.parse(Buffer.from(token || '', 'base64url').toString());
+    if (id !== eventId || typeof e !== 'string' || typeof mac !== 'string') return null;
+    const a = Buffer.from(mac);
+    const b = Buffer.from(photoMac(e, eventId));
+    return a.length === b.length && crypto.timingSafeEqual(a, b) ? e : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the photo gate is already open: the photo cookie, or an event-password entry. */
+export function photosOpen(photoCookie: string | undefined, accessCookie: string | undefined, eventId: string): boolean {
+  return verifyPhotoToken(photoCookie, eventId) !== null || isPasswordGuest(accessCookie, eventId);
+}
+
+/**
+ * Did this session's sign-in prove the mailbox? Sign-up alone does not (addresses are auto-confirmed).
+ * Call only with a token auth.getUser() has accepted.
+ */
+export function signInProvesEmail(accessToken: string): boolean {
+  try {
+    const { amr } = JSON.parse(Buffer.from(accessToken.split('.')[1] || '', 'base64url').toString());
+    const methods = Array.isArray(amr) ? amr.map((m: any) => (typeof m === 'string' ? m : m?.method)) : [];
+    return methods.some((m: unknown) => m === 'oauth' || m === 'otp' || m === 'magiclink');
+  } catch {
+    return false;
+  }
+}
+
 /** SHA-256 hex — matches the hashing used by /api/events/create. */
 export function hashEventPassword(password: string): string {
   return crypto.createHash('sha256').update(password).digest('hex');
