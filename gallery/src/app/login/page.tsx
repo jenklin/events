@@ -10,7 +10,7 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [content, setContent] = useState({
     title: 'Your Memories Await',
-    subtitle: 'Sign in to see photos from our Red Helicopter gathering'
+    subtitle: 'Sign in to see photos from your event'
   })
   const searchParams = useSearchParams()
   const albumId = searchParams.get('albumId') || 'ffd8e9fc-cea4-4c8c-9918-9af167a7304d'
@@ -106,7 +106,7 @@ function LoginForm() {
                     className="w-full px-4 py-3 bg-paradigm-dark border border-white/10 rounded-lg focus:ring-2 focus:ring-paradigm-purple focus:border-transparent outline-none text-white placeholder:text-paradigm-muted"
                   />
                   <p className="mt-2 text-sm text-paradigm-muted">
-                    Use the email you registered with on seoul.redheli.com, beta.redheli.com, or hover.redheli.com
+                    Use the email you registered with
                   </p>
                 </div>
 
@@ -143,8 +143,8 @@ function LoginForm() {
               <div className="mt-6 pt-6 border-t border-white/10">
                 <p className="text-sm text-paradigm-muted text-center">
                   Don't have access?{' '}
-                  <a href="https://seoul.redheli.com#register" className="text-paradigm-purple-light hover:text-paradigm-purple font-medium">
-                    Register here
+                  <a href="https://events.cloudpeers.com/events" className="text-paradigm-purple-light hover:text-paradigm-purple font-medium">
+                    See events
                   </a>
                 </p>
               </div>

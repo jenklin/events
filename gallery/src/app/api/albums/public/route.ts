@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { onlyAccessible } from '@/lib/eventGate'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  // Fetch all non-private albums for public display
+  // Albums not marked private, that this visitor may open (signed out: none)
   const { data, error } = await supabaseAdmin
     .from('albums')
     .select('id,title,description,created_at,settings')
@@ -13,7 +16,7 @@ export async function GET() {
 
   // Get asset counts for each album
   const albumsWithCounts = await Promise.all(
-    (data ?? []).map(async (album) => {
+    (await onlyAccessible(data ?? [])).map(async (album) => {
       const { count } = await supabaseAdmin
         .from('assets')
         .select('*', { count: 'exact', head: true })

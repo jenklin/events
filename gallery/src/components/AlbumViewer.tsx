@@ -252,7 +252,7 @@ export default function AlbumViewer({ albumId }: { albumId: string }) {
       )}
 
       {/* Who Was There That Night - Community feature */}
-      <AttendeeList eventName="Seoul Red Helicopter Event" />
+      {album?.title && <AttendeeList eventName={album.title} />}
 
       {/* Photo Filters */}
       {assets.length > 0 && (
