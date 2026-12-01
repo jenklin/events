@@ -45,7 +45,7 @@ function isEmailAllowed(email: string, event: { host_email?: string | null; conf
 
 async function gallerySessionEmail(): Promise<string | null> {
   try {
-    const store = cookies()
+    const store = await cookies()
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -79,7 +79,7 @@ export async function checkAlbumAccess(albumId: string): Promise<AlbumGate> {
     ? `https://${customDomain}/`
     : `https://events.cloudpeers.com/e/${encodeURIComponent(slug)}`
 
-  const token = cookies().get(`ea_${slug}`)?.value
+  const token = (await cookies()).get(`ea_${slug}`)?.value
   if (token && verifyEventAccessToken(token, slug)) return { ok: true }
 
   const email = await gallerySessionEmail()

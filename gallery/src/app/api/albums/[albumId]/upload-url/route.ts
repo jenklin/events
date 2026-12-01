@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { cfImagesCreateDirectUpload, cfStreamCreateDirectUpload } from '@/lib/cf'
 import { requireEditor } from '@/lib/authz'
-export async function POST(req: Request, { params }: { params: { albumId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ albumId: string }> }) {
+  const params = await props.params;
   try { await requireEditor(params.albumId) } catch { return NextResponse.json({ error: 'Forbidden' }, { status: 403 }) }
   const { type, filename } = await req.json()
   if (!type || !filename) return NextResponse.json({ error: 'type and filename required' }, { status: 400 })

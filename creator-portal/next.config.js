@@ -2,11 +2,10 @@
 const nextConfig = {
   output: 'standalone',
   reactStrictMode: true,
-  swcMinify: true,
-  experimental: {
-    // Required for monorepo/workspace setups
-    outputFileTracingRoot: require('path').join(__dirname, '../'),
-  },
+  // Required for monorepo/workspace setups
+  outputFileTracingRoot: require('path').join(__dirname, '../'),
+  // No page uses next/image; this turns the /_next/image endpoint off.
+  images: { unoptimized: true },
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,

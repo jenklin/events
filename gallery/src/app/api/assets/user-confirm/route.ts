@@ -7,7 +7,7 @@ import { noStoreFetch } from '@/lib/supabase'
 
 // User upload confirmation - creates asset record with uploader metadata
 export async function POST(req: Request) {
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   // Check if user is authenticated
   const supabase = createServerClient(

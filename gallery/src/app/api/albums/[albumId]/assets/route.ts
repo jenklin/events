@@ -3,7 +3,8 @@ import { checkAlbumAccess, checkAssetAccess } from '@/lib/eventGate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { getAssetUrl, getThumbUrl } from '@/lib/photoUrl'
 
-export async function GET(_: Request, { params }: { params: { albumId: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ albumId: string }> }) {
+  const params = await props.params;
   if (!(await checkAlbumAccess(params.albumId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const { data, error } = await supabaseAdmin.from('assets')
     // Select '*' so this works whether or not the optional `provider` column

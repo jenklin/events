@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 
 // Get event content by event name
-export async function GET(_: Request, { params }: { params: { eventName: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ eventName: string }> }) {
+  const params = await props.params;
   const eventName = decodeURIComponent(params.eventName)
 
   try {

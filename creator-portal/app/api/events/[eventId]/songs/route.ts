@@ -139,7 +139,8 @@ const notReady = (event: any) =>
     songs: [],
   });
 
-export async function GET(req: NextRequest, { params }: { params: { eventId: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const supabase = getSupabaseAdmin();
     const event = await loadEvent(supabase, params.eventId);
@@ -158,7 +159,8 @@ export async function GET(req: NextRequest, { params }: { params: { eventId: str
   }
 }
 
-export async function POST(req: NextRequest, { params }: { params: { eventId: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const supabase = getSupabaseAdmin();
     const event = await loadEvent(supabase, params.eventId);
@@ -297,7 +299,8 @@ export async function POST(req: NextRequest, { params }: { params: { eventId: st
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { eventId: string } }) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const supabase = getSupabaseAdmin();
     const event = await loadEvent(supabase, params.eventId);

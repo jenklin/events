@@ -16,12 +16,11 @@ const nextConfig = {
   assetPrefix: basePath || undefined,
   experimental: {
     serverActions: { bodySizeLimit: '10mb' },
-    // npm-workspace monorepo: trace from the repo root so the standalone build
-    // nests under /gallery (mirrors creator-portal). Required by gallery/Dockerfile.
-    outputFileTracingRoot: path.join(__dirname, '../'),
   },
-  images: {
-    remotePatterns: [{ protocol: 'https', hostname: '*.imagedelivery.net' }]
-  }
+  // npm-workspace monorepo: trace from the repo root so the standalone build
+  // nests under /gallery (mirrors creator-portal). Required by gallery/Dockerfile.
+  outputFileTracingRoot: path.join(__dirname, '../'),
+  // No page uses next/image; this turns the /_next/image endpoint off.
+  images: { unoptimized: true },
 }
 export default nextConfig

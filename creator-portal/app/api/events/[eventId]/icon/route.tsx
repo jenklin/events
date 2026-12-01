@@ -14,10 +14,8 @@ export const dynamic = 'force-dynamic';
 
 const EMOJI_RE = /\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*/u;
 
-export async function GET(
-  req: Request,
-  { params }: { params: { eventId: string } }
-) {
+export async function GET(req: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   const sizeParam = Number(new URL(req.url).searchParams.get('size'));
   const size = Number.isFinite(sizeParam) && sizeParam >= 16 && sizeParam <= 1024 ? sizeParam : 180;
 

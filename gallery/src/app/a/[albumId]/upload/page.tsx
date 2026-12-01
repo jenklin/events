@@ -1,6 +1,7 @@
 'use client'
-import { useState } from 'react'
-export default function UploadPage({ params }: { params: { albumId: string } }) {
+import { useState, use } from 'react';
+export default function UploadPage(props: { params: Promise<{ albumId: string }> }) {
+  const params = use(props.params);
   const [file, setFile] = useState<File|null>(null)
   const [status, setStatus] = useState<string>('')
   const onUpload = async () => {

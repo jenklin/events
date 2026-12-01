@@ -27,13 +27,14 @@ import AccessGate from './AccessGate';
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     eventId: string;
-  };
+  }>;
 }
 
 // Server component to fetch event data
-export default async function PublicEventPage({ params }: PageProps) {
+export default async function PublicEventPage(props: PageProps) {
+  const params = await props.params;
   const { eventId } = params;
   const supabase = getSupabaseAdmin();
 
@@ -53,7 +54,7 @@ export default async function PublicEventPage({ params }: PageProps) {
   // config.access.allowedEmails; Google sign-in must also resolve to one.
   let verifiedEmail: string | null = null;
   if (event.config?.access?.required === true) {
-    const token = cookies().get(accessCookieName(event.event_id))?.value;
+    const token = (await cookies()).get(accessCookieName(event.event_id))?.value;
     verifiedEmail = token ? verifyAccessToken(token, event.event_id) : null;
     if (!verifiedEmail) {
       return (
@@ -292,7 +293,8 @@ export default async function PublicEventPage({ params }: PageProps) {
 export const viewport = { themeColor: '#050505' };
 
 // Generate metadata for SEO
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata(props: PageProps) {
+  const params = await props.params;
   const { eventId } = params;
   const supabase = getSupabaseAdmin();
 
@@ -323,7 +325,7 @@ export async function generateMetadata({ params }: PageProps) {
   // the card's inputs change, so chat apps' per-image caches never go stale.
   const customDomain: string | null =
     typeof event.config?.customDomain === 'string' && event.config.customDomain ? event.config.customDomain : null;
-  const reqHeaders = headers();
+  const reqHeaders = await headers();
   const host: string | null = customDomain || reqHeaders.get('x-forwarded-host') || reqHeaders.get('host');
   // Canonical og:url — the vanity domain root when the event has one.
   const pageUrl: string | null = host

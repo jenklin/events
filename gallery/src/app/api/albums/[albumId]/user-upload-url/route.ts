@@ -6,9 +6,10 @@ import { cookies } from 'next/headers'
 import { noStoreFetch } from '@/lib/supabase'
 
 // User upload endpoint - allows any authenticated user to upload
-export async function POST(req: Request, { params }: { params: { albumId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ albumId: string }> }) {
+  const params = await props.params;
   if (!(await checkAlbumAccess(params.albumId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   // Check if user is authenticated
   const supabase = createServerClient(

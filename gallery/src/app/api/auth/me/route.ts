@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { noStoreFetch } from '@/lib/supabase'
 
 export async function GET() {
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   // Create Supabase client with SSR support
   const supabase = createServerClient(

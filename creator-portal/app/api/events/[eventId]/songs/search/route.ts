@@ -10,7 +10,8 @@ import { configuredSearchProviders, parseMusicUrl, resolveOEmbed, searchSpotify,
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest, { params }: { params: { eventId: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const q = (req.nextUrl.searchParams.get('q') || '').trim();
     if (!q) return NextResponse.json({ results: [], providers: configuredSearchProviders() });
