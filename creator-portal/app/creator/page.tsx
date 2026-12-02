@@ -461,7 +461,7 @@ export default function CanonicalCreatorPage() {
             className="flex items-center gap-3 group"
             aria-label="cloudpeers home"
           >
-            <img src="/logo-multi-color.svg" alt="cloudpeers logo" className="w-10 h-10 sm:w-12 sm:h-12" />
+            <img src="/favicon.svg" alt="cloudpeers" className="w-10 h-10 sm:w-12 sm:h-12" />
             <div className="text-left">
               <h1 className="text-lg font-semibold text-white leading-tight">Event Creator</h1>
               <p className="text-xs text-paradigm-muted">cloudpeers Events</p>
@@ -487,15 +487,15 @@ export default function CanonicalCreatorPage() {
           <form onSubmit={handleReview} className="space-y-8">
             {/* Event Basics */}
             <section className="bg-paradigm-panel rounded-xl p-6 border border-white/10 shadow-sm">
-              <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                <Rocket className="w-6 h-6 text-paradigm-purple" />
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5">
                 Event Basics
               </h2>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Event Title *</label>
+                  <label htmlFor="f-event-title" className="block text-sm font-semibold text-paradigm-text mb-2">Event Title *</label>
                   <input
+                    id="f-event-title"
                     type="text"
                     required
                     value={formData.title}
@@ -506,8 +506,9 @@ export default function CanonicalCreatorPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Description</label>
+                  <label htmlFor="f-description" className="block text-sm font-semibold text-paradigm-text mb-2">Description</label>
                   <textarea
+                    id="f-description"
                     rows={4}
                     value={formData.description}
                     onChange={(e) => updateField('description', e.target.value)}
@@ -518,25 +519,21 @@ export default function CanonicalCreatorPage() {
 
                 {/* Cover Image Upload */}
                 <div>
-                  <label className="text-sm font-semibold text-paradigm-text mb-2 flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-paradigm-purple" />
+                  <p className="block text-sm font-semibold text-paradigm-text mb-2">
                     Cover Image (optional)
-                  </label>
+                  </p>
 
                   {!imagePreview ? (
-                    <label className="block w-full cursor-pointer">
+                    <label className="block w-full cursor-pointer rounded-xl focus-within:ring-2 focus-within:ring-paradigm-purple">
                       <div className="border-2 border-dashed border-white/10 rounded-xl p-8 hover:border-paradigm-purple hover:bg-paradigm-purple/5 transition-all">
                         <div className="flex flex-col items-center gap-3 text-center">
-                          <div className="w-12 h-12 rounded-full bg-paradigm-deep-black/60 flex items-center justify-center">
-                            <Upload className="w-6 h-6 text-paradigm-muted" />
-                          </div>
                           <div>
-                            <p className="font-semibold text-white">Click to upload cover image</p>
+                            <p className="font-semibold text-white">Choose a cover image</p>
                             <p className="text-sm text-paradigm-muted mt-1">PNG, JPG, or GIF up to 10MB</p>
                           </div>
                         </div>
                       </div>
-                      <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                      <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
                     </label>
                   ) : (
                     <div className="relative w-full aspect-[2/1] rounded-xl overflow-hidden border-2 border-white/10">
@@ -556,11 +553,11 @@ export default function CanonicalCreatorPage() {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-semibold text-paradigm-text mb-2 flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-paradigm-purple" />
+                    <label htmlFor="f-date" className="block text-sm font-semibold text-paradigm-text mb-2">
                       Date *
                     </label>
                     <input
+                      id="f-date"
                       type="date"
                       required
                       value={formData.date}
@@ -570,10 +567,11 @@ export default function CanonicalCreatorPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-paradigm-text mb-2">
+                    <label htmlFor="f-guest-capacity-optional" className="block text-sm font-semibold text-paradigm-text mb-2">
                       Guest Capacity (optional)
                     </label>
                     <input
+                      id="f-guest-capacity-optional"
                       type="number"
                       min="1"
                       value={formData.capacity || ''}
@@ -586,11 +584,11 @@ export default function CanonicalCreatorPage() {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-semibold text-paradigm-text mb-2 flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-paradigm-purple" />
+                    <label htmlFor="f-start-time" className="block text-sm font-semibold text-paradigm-text mb-2">
                       Start Time *
                     </label>
                     <input
+                      id="f-start-time"
                       type="time"
                       required
                       value={formData.startTime}
@@ -600,8 +598,9 @@ export default function CanonicalCreatorPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-paradigm-text mb-2">End Time (optional)</label>
+                    <label htmlFor="f-end-time-optional" className="block text-sm font-semibold text-paradigm-text mb-2">End Time (optional)</label>
                     <input
+                      id="f-end-time-optional"
                       type="time"
                       value={formData.endTime}
                       onChange={(e) => updateField('endTime', e.target.value)}
@@ -614,15 +613,15 @@ export default function CanonicalCreatorPage() {
 
             {/* Location */}
             <section className="bg-paradigm-panel rounded-xl p-6 border border-white/10 shadow-sm">
-              <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                <MapPin className="w-6 h-6 text-paradigm-teal" />
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5">
                 Location
               </h2>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Venue Name *</label>
+                  <label htmlFor="f-venue-name" className="block text-sm font-semibold text-paradigm-text mb-2">Venue Name *</label>
                   <input
+                    id="f-venue-name"
                     type="text"
                     required
                     value={formData.location.venueName}
@@ -633,8 +632,9 @@ export default function CanonicalCreatorPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Street Address *</label>
+                  <label htmlFor="f-street-address" className="block text-sm font-semibold text-paradigm-text mb-2">Street Address *</label>
                   <input
+                    id="f-street-address"
                     type="text"
                     required
                     value={formData.location.address}
@@ -646,8 +646,9 @@ export default function CanonicalCreatorPage() {
 
                 <div className="grid md:grid-cols-3 gap-4">
                   <div className="md:col-span-1">
-                    <label className="block text-sm font-semibold text-paradigm-text mb-2">City *</label>
+                    <label htmlFor="f-city" className="block text-sm font-semibold text-paradigm-text mb-2">City *</label>
                     <input
+                      id="f-city"
                       type="text"
                       required
                       value={formData.location.city}
@@ -658,8 +659,9 @@ export default function CanonicalCreatorPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-paradigm-text mb-2">State *</label>
+                    <label htmlFor="f-state" className="block text-sm font-semibold text-paradigm-text mb-2">State *</label>
                     <input
+                      id="f-state"
                       type="text"
                       required
                       value={formData.location.state}
@@ -671,8 +673,9 @@ export default function CanonicalCreatorPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-paradigm-text mb-2">ZIP Code *</label>
+                    <label htmlFor="f-zip-code" className="block text-sm font-semibold text-paradigm-text mb-2">ZIP Code *</label>
                     <input
+                      id="f-zip-code"
                       type="text"
                       required
                       value={formData.location.zipCode}
@@ -685,8 +688,9 @@ export default function CanonicalCreatorPage() {
 
                 {/* Venue coordinate + publish-to-services (creator opt-in). Address, password and guests never publish. */}
                 <div className="pt-2">
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Venue Plus Code (optional)</label>
+                  <label htmlFor="f-venue-plus-code-optional" className="block text-sm font-semibold text-paradigm-text mb-2">Venue Plus Code (optional)</label>
                   <input
+                    id="f-venue-plus-code-optional"
                     type="text"
                     value={formData.location.plusCode}
                     onChange={(e) => updateLocation('plusCode', e.target.value.toUpperCase())}
@@ -702,7 +706,7 @@ export default function CanonicalCreatorPage() {
                     type="checkbox"
                     checked={formData.location.publishToServices}
                     onChange={(e) => updateLocation('publishToServices', e.target.checked)}
-                    className="mt-1 h-4 w-4"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-paradigm-purple"
                   />
                   <span className="text-sm text-paradigm-text">
                     <span className="font-semibold">Publish this event to cloudpeers services</span>
@@ -714,7 +718,7 @@ export default function CanonicalCreatorPage() {
                     type="checkbox"
                     checked={formData.location.hideLocationUntilRsvp}
                     onChange={(e) => updateLocation('hideLocationUntilRsvp', e.target.checked)}
-                    className="mt-1 h-4 w-4"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-paradigm-purple"
                   />
                   <span className="text-sm text-paradigm-text">
                     <span className="font-semibold">Hide location until guests RSVP</span>
@@ -726,15 +730,15 @@ export default function CanonicalCreatorPage() {
 
             {/* Host Information */}
             <section className="bg-paradigm-panel rounded-xl p-6 border border-white/10 shadow-sm">
-              <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                <Users className="w-6 h-6 text-paradigm-accent" />
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5">
                 Host Information
               </h2>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Your Name *</label>
+                  <label htmlFor="f-your-name" className="block text-sm font-semibold text-paradigm-text mb-2">Your Name *</label>
                   <input
+                    id="f-your-name"
                     type="text"
                     required
                     value={formData.hostName}
@@ -745,8 +749,9 @@ export default function CanonicalCreatorPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-paradigm-text mb-2">Your Email *</label>
+                  <label htmlFor="f-your-email" className="block text-sm font-semibold text-paradigm-text mb-2">Your Email *</label>
                   <input
+                    id="f-your-email"
                     type="email"
                     required
                     value={formData.hostEmail}
@@ -760,7 +765,7 @@ export default function CanonicalCreatorPage() {
 
             {/* Optional Features */}
             <section className="bg-paradigm-panel rounded-xl p-6 border border-white/10 shadow-sm">
-              <h2 className="text-2xl font-bold text-white mb-6">Optional Features</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5">Optional Features</h2>
 
               <div className="space-y-4">
                 <label className="flex items-start gap-3 p-4 border-2 border-white/10 rounded-xl hover:border-paradigm-gold/50 hover:bg-paradigm-gold/5 transition-all cursor-pointer">
@@ -772,7 +777,6 @@ export default function CanonicalCreatorPage() {
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <Utensils className="w-5 h-5 text-paradigm-gold" />
                       <span className="font-semibold text-white">Potluck Tracking</span>
                     </div>
                     <p className="text-sm text-paradigm-muted mt-1">
@@ -790,7 +794,6 @@ export default function CanonicalCreatorPage() {
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <Music className="w-5 h-5 text-paradigm-teal" />
                       <span className="font-semibold text-white">Music Requests</span>
                     </div>
                     <p className="text-sm text-paradigm-muted mt-1">
@@ -808,7 +811,6 @@ export default function CanonicalCreatorPage() {
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <ImageIcon className="w-5 h-5 text-paradigm-purple" />
                       <span className="font-semibold text-white">Photo Gallery</span>
                     </div>
                     <p className="text-sm text-paradigm-muted mt-1">
@@ -845,10 +847,9 @@ export default function CanonicalCreatorPage() {
               </button>
               <button
                 type="submit"
-                className="flex-1 px-6 py-4 bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all flex items-center justify-center gap-2"
+                className="flex-1 px-6 py-4 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all flex items-center justify-center gap-2"
               >
                 Review event
-                <Eye className="w-5 h-5" />
               </button>
             </div>
           </form>
@@ -903,7 +904,7 @@ export default function CanonicalCreatorPage() {
                   href={result.eventUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all"
                 >
                   <ExternalLink className="w-4 h-4" />
                   View event
@@ -912,7 +913,6 @@ export default function CanonicalCreatorPage() {
                   onClick={resetAll}
                   className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-paradigm-muted font-semibold hover:text-white transition-all"
                 >
-                  <Rocket className="w-4 h-4" />
                   Create another
                 </button>
               </div>
@@ -1110,14 +1110,12 @@ export default function CanonicalCreatorPage() {
                 onClick={() => setReviewTab('preview')}
                 className="flex-1 px-6 py-3 rounded-xl border-2 border-white/10 text-paradigm-text font-semibold hover:border-paradigm-purple hover:bg-paradigm-purple/5 transition-all flex items-center justify-center gap-2"
               >
-                <Eye className="w-5 h-5" />
                 Preview attendee page
               </button>
               <button
                 onClick={() => setReviewTab('launch')}
-                className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all flex items-center justify-center gap-2"
+                className="flex-1 px-6 py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all flex items-center justify-center gap-2"
               >
-                <Rocket className="w-5 h-5" />
                 Go to launch
               </button>
             </div>
@@ -1224,9 +1222,8 @@ export default function CanonicalCreatorPage() {
             <div className="mt-6">
               <button
                 onClick={() => setReviewTab('launch')}
-                className="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all flex items-center justify-center gap-2"
+                className="w-full px-6 py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all flex items-center justify-center gap-2"
               >
-                <Rocket className="w-5 h-5" />
                 Looks good — go to launch
               </button>
             </div>
@@ -1291,9 +1288,8 @@ export default function CanonicalCreatorPage() {
               <button
                 onClick={handleLaunch}
                 disabled={loading}
-                className="flex-1 px-6 py-4 rounded-xl bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex-1 px-6 py-4 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                <Rocket className="w-5 h-5" />
                 {loading ? 'Launching…' : 'Launch event'}
               </button>
             </div>

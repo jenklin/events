@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen font-sans bg-paradigm-deep-black text-paradigm-text antialiased">
-        <div className="mx-auto max-w-6xl p-6">{children}</div>
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:p-6">{children}</div>
       </body>
     </html>
   )
