@@ -7,7 +7,7 @@ import { noStoreFetch } from '@/lib/supabase'
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://events.cloudpeers.com/gallery'
 
 export async function POST(req: Request) {
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   // Create Supabase clients at runtime to ensure correct credentials
   // Using service role key for server-side operations (bypasses RLS policies)

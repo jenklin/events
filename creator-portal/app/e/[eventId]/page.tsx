@@ -27,14 +27,15 @@ import AccessGate from './AccessGate';
 export const dynamic = 'force-dynamic';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     eventId: string;
-  };
-  searchParams?: { photos?: string | string[] };
+  }>;
+  searchParams?: Promise<{ photos?: string | string[] }>;
 }
 
 // Server component to fetch event data
-export default async function PublicEventPage({ params, searchParams }: PageProps) {
+export default async function PublicEventPage(props: PageProps) {
+  const params = await props.params;
   const { eventId } = params;
   const supabase = getSupabaseAdmin();
 
@@ -53,10 +54,10 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   // valid access cookie for this event is present. Admin pre-populates
   // config.access.allowedEmails; Google sign-in must also resolve to one.
   let verifiedEmail: string | null = null;
-  const photosParam = (await searchParams)?.photos;
+  const photosParam = (await props.searchParams)?.photos;
   const photosAlbumId = typeof photosParam === 'string' && /^[0-9a-f-]{36}$/i.test(photosParam) ? photosParam : undefined;
   if (event.config?.access?.required === true) {
-    const token = cookies().get(accessCookieName(event.event_id))?.value;
+    const token = (await cookies()).get(accessCookieName(event.event_id))?.value;
     verifiedEmail = token ? verifyAccessToken(token, event.event_id) : null;
     if (!verifiedEmail) {
       return (
@@ -72,7 +73,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
       );
     }
     // The gallery sends guests back here for photos: an email typed on this device is not enough.
-    if (photosAlbumId && !photosOpen(cookies().get(photoCookieName(event.event_id))?.value, token, event.event_id)) {
+    if (photosAlbumId && !photosOpen((await cookies()).get(photoCookieName(event.event_id))?.value, token, event.event_id)) {
       return (
         <AccessGate
           eventId={event.event_id}
@@ -309,7 +310,8 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
 export const viewport = { themeColor: '#050505' };
 
 // Generate metadata for SEO
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata(props: PageProps) {
+  const params = await props.params;
   const { eventId } = params;
   const supabase = getSupabaseAdmin();
 
@@ -340,7 +342,7 @@ export async function generateMetadata({ params }: PageProps) {
   // the card's inputs change, so chat apps' per-image caches never go stale.
   const customDomain: string | null =
     typeof event.config?.customDomain === 'string' && event.config.customDomain ? event.config.customDomain : null;
-  const reqHeaders = headers();
+  const reqHeaders = await headers();
   const host: string | null = customDomain || reqHeaders.get('x-forwarded-host') || reqHeaders.get('host');
   // Canonical og:url — the vanity domain root when the event has one.
   const pageUrl: string | null = host

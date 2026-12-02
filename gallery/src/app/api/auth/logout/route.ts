@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { noStoreFetch } from '@/lib/supabase'
 
 export async function POST() {
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -4,7 +4,8 @@ import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/supabase'
 import { verifyInviteCookie } from '@/lib/cf'
 
-export async function GET(_: Request, { params }: { params: { albumId: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ albumId: string }> }) {
+  const params = await props.params;
   if (!(await checkAlbumAccess(params.albumId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const { data, error } = await supabaseAdmin.from('albums').select('*').eq('id', params.albumId).single()
   if (error || !data) return NextResponse.json({ error: 'Not found' }, { status: 404 })

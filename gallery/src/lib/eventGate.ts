@@ -54,8 +54,8 @@ function isEmailAllowed(email: string, event: { host_email?: string | null; conf
   return allowed.some((a) => typeof a === 'string' && a.trim().toLowerCase() === normalized)
 }
 
-function gallerySession() {
-  const store = cookies()
+async function gallerySession() {
+  const store = await cookies()
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -71,7 +71,7 @@ const PROVES_EMAIL = new Set(['otp', 'magiclink', 'oauth'])
 /** The signed-in person's email, when this sign-in proved they hold it. */
 async function provenUser(): Promise<{ email: string; name: string | null } | null> {
   try {
-    const supabase = gallerySession()
+    const supabase = await gallerySession()
     const { data: { user }, error } = await supabase.auth.getUser()
     if (error || !user?.email) return null
     // Safe to decode: getUser() has just had the server verify this token.
@@ -101,7 +101,7 @@ export async function isSignedIn(): Promise<boolean> {
 /** The admin role, asked as the signed-in person. Any failure is a no. */
 async function gallerySessionIsAdmin(): Promise<boolean> {
   try {
-    const supabase = gallerySession()
+    const supabase = await gallerySession()
     const { data: { user }, error } = await supabase.auth.getUser()
     if (error || !user) return false
     const { data, error: rpcError } = await supabase.rpc('is_admin')
@@ -186,7 +186,7 @@ export async function checkAlbumAccess(albumId: string): Promise<AlbumGate> {
     ? `https://${customDomain}/?photos=${encodeURIComponent(albumId)}`
     : `https://events.cloudpeers.com/e/${encodeURIComponent(slug)}?photos=${encodeURIComponent(albumId)}`
 
-  const store = cookies()
+  const store = await cookies()
   if (eventPhotoProof(store.get(`ep_${slug}`)?.value, store.get(`ea_${slug}`)?.value, slug)) return { ok: true }
 
   const email = await provenEmail()
@@ -222,7 +222,7 @@ export async function albumContributor(albumId: string): Promise<{ email: string
   const { data: event } = await supabaseAdmin.from('events').select('event_id').eq('id', album.event_id).maybeSingle()
   if (!event?.event_id) return null
   const slug: string = event.event_id
-  const email = verifyToken(cookies().get(`ep_${slug}`)?.value, slug, (e) => `photos|${e}|${slug}`)
+  const email = verifyToken((await cookies()).get(`ep_${slug}`)?.value, slug, (e) => `photos|${e}|${slug}`)
   return email && email.includes('@') ? { email, name: null } : null
 }
 

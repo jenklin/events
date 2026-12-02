@@ -15,10 +15,8 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { eventId: string } }
-) {
+export async function GET(_req: Request, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   const { data: event } = await getSupabaseAdmin()
     .from('events')
     .select('title, event_date, branding, config')

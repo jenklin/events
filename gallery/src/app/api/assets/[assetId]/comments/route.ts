@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { albumContributor, checkAssetAccess } from '@/lib/eventGate'
 import { supabaseAdmin } from '@/lib/supabase'
 
-export async function GET(_: Request, { params }: { params: { assetId: string } }) {
+export async function GET(_: Request, props: { params: Promise<{ assetId: string }> }) {
+  const params = await props.params;
   if (!(await checkAssetAccess(params.assetId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const { data: asset } = await supabaseAdmin.from('assets').select('album_id').eq('id', params.assetId).single()
   if (!asset) return NextResponse.json({ error: 'Asset not found' }, { status: 404 })
@@ -14,7 +15,8 @@ export async function GET(_: Request, { params }: { params: { assetId: string } 
   return NextResponse.json({ items: data ?? [] })
 }
 
-export async function POST(req: Request, { params }: { params: { assetId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ assetId: string }> }) {
+  const params = await props.params;
   if (!(await checkAssetAccess(params.assetId)).ok) return NextResponse.json({ error: 'Sign in to the event to view this album' }, { status: 403 })
   const body = await req.json()
   if (!body?.body) return NextResponse.json({ error: 'Body required' }, { status: 400 })

@@ -5,8 +5,8 @@ import { noStoreFetch } from '@/lib/supabase'
 export type InviteClaims = { albumId: string; role: 'viewer'|'editor'; allowComments: boolean; download: boolean; email: string }
 
 // Create Supabase client for server-side session checking
-function createSupabaseClient() {
-  const cookieStore = cookies()
+async function createSupabaseClient() {
+  const cookieStore = await cookies()
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -36,7 +36,7 @@ function createSupabaseClient() {
 }
 
 export async function getInviteClaims(): Promise<InviteClaims | null> {
-  const supabase = createSupabaseClient()
+  const supabase = await createSupabaseClient()
 
   const { data: { user }, error } = await supabase.auth.getUser()
 

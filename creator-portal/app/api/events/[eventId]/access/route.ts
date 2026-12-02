@@ -25,10 +25,8 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { eventId: string } }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const supabase = getSupabaseAdmin();
     const { eventId } = params;

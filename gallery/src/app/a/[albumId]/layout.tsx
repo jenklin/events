@@ -6,13 +6,18 @@ import { checkAlbumAccess } from '@/lib/eventGate'
 // sign-in page; once in, the invitation's Gallery link brings them back.
 export const dynamic = 'force-dynamic'
 
-export default async function AlbumLayout({
-  children,
-  params,
-}: {
-  children: React.ReactNode
-  params: { albumId: string }
-}) {
+export default async function AlbumLayout(
+  props: {
+    children: React.ReactNode
+    params: Promise<{ albumId: string }>
+  }
+) {
+  const params = await props.params;
+
+  const {
+    children
+  } = props;
+
   const gate = await checkAlbumAccess(params.albumId)
   if (!gate.ok) redirect(gate.signInUrl)
   return <>{children}</>

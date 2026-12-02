@@ -3,7 +3,8 @@ import { cfImagesCreateDirectUpload } from '@/lib/cf'
 import { albumContributor, signUploadTicket } from '@/lib/eventGate'
 
 // A guest's photo: a one-time Cloudflare upload address, with a ticket the confirm step checks.
-export async function POST(req: Request, { params }: { params: { albumId: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ albumId: string }> }) {
+  const params = await props.params
   const who = await albumContributor(params.albumId)
   if (!who) return NextResponse.json({ error: 'Sign in with Google to add photos' }, { status: 403 })
   try {

@@ -12,7 +12,8 @@ import { publishedEventBySlug } from '@/lib/publishedEvent';
 export const dynamic = 'force-dynamic';
 
 
-export async function GET(_req: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   try {
     const ev = await publishedEventBySlug(params.slug);
     if (!ev) return NextResponse.json({ error: 'Event not found' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });

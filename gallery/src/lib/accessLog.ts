@@ -34,7 +34,7 @@ export async function logAccess(params: LogAccessParams): Promise<void> {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get request metadata
-    const headersList = headers();
+    const headersList = await headers();
     const ip = headersList.get('x-forwarded-for') ||
                headersList.get('x-real-ip') ||
                'unknown';
@@ -67,7 +67,7 @@ export async function logAccess(params: LogAccessParams): Promise<void> {
  */
 export async function getCurrentUserId(): Promise<string | undefined> {
   try {
-    const headersList = headers();
+    const headersList = await headers();
     const authHeader = headersList.get('authorization');
 
     if (!authHeader) return undefined;

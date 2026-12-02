@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${APP_URL}/login?error=missing_code`)
   }
 
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
 
   // Create Supabase client with SSR support for proper PKCE handling
   const supabase = createServerClient(

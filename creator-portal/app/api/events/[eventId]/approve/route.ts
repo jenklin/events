@@ -17,10 +17,8 @@ const approvalSchema = z.object({
   rejectionReason: z.string().optional(),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { eventId: string } }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const supabase = getSupabaseAdmin();
     const { eventId } = params;
@@ -162,10 +160,8 @@ export async function POST(
  * GET /api/events/[eventId]/approve
  * Get list of pending RSVPs requiring approval
  */
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { eventId: string } }
-) {
+export async function GET(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
+  const params = await props.params;
   try {
     const supabase = getSupabaseAdmin();
     const { eventId } = params;
