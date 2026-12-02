@@ -22,7 +22,8 @@
  * which is the most robust approach and avoids adding a client QR dependency.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { findTemplate, type EventTemplate } from '@/lib/eventTemplates';
 import { useRouter } from 'next/navigation';
 import {
   Calendar,
@@ -132,6 +133,25 @@ export default function CanonicalCreatorPage() {
     coverImageUrl: '',
     coverImageType: 'preset',
   });
+
+  // ?template=<id> from /templates: fill in its wording, times, features and colors once; the host edits on.
+  const [template, setTemplate] = useState<EventTemplate | null>(null);
+  useEffect(() => {
+    const t = findTemplate(new URLSearchParams(window.location.search).get('template'));
+    if (!t) return;
+    setTemplate(t);
+    setFormData((prev) => ({
+      ...prev,
+      description: prev.description || t.description,
+      startTime: prev.startTime || t.startTime,
+      endTime: prev.endTime || t.endTime,
+      capacity: prev.capacity ?? t.capacity,
+      potluckEnabled: t.potluckEnabled,
+      musicEnabled: t.musicEnabled,
+      galleryEnabled: t.galleryEnabled,
+      requireApproval: t.requireApproval,
+    }));
+  }, []);
 
   const updateField = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -271,6 +291,8 @@ export default function CanonicalCreatorPage() {
         branding: {
           primaryColor: '#8b5cf6',
           secondaryColor: '#14b8a6',
+          // The event page reads branding.colors; set only by a template, so other events keep the platform colors.
+          ...(template ? { colors: { primary: template.colors.primary, secondary: template.colors.secondary } } : {}),
         },
       },
       additional: {

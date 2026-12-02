@@ -35,7 +35,7 @@ export default function Home() {
         {/* Quick Actions */}
         <section className="mb-12">
           <h3 className="text-2xl font-semibold text-white mb-6">Quick Actions</h3>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
 
             {/* Create New Event */}
             <Link href="/creator" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paradigm-purple">
@@ -57,6 +57,18 @@ export default function Home() {
                 </h3>
                 <p className="text-paradigm-muted">
                   Manage and monitor your existing events
+                </p>
+              </div>
+            </Link>
+
+            {/* Event Templates */}
+            <Link href="/templates" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paradigm-purple">
+              <div className="group h-full p-6 sm:p-8 bg-paradigm-panel/70 backdrop-blur rounded-2xl border border-paradigm-coral/30 hover:border-paradigm-coral transition-all cursor-pointer hover:shadow-2xl hover:shadow-paradigm-coral/10">
+                <h3 className="text-2xl font-semibold text-white mb-2 group-hover:text-paradigm-coral-light transition-colors">
+                  Event Templates
+                </h3>
+                <p className="text-paradigm-muted">
+                  Start from a holiday party, a salon, a meetup or a reunion
                 </p>
               </div>
             </Link>
