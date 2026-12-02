@@ -153,7 +153,7 @@ export default function AccessGate({ eventId, title, branding, passwordFirst = f
       style={brandVars}
       className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-gradient-to-br from-paradigm-deep-black via-[#0b0a14] to-paradigm-deep-black text-paradigm-text flex items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]"
     >
-      <Card className="p-8 max-w-md w-full text-center">
+      <Card className="p-6 sm:p-8 max-w-md w-full text-center">
         {branding?.organizationName && !title.startsWith(branding.organizationName) && (
           <div className="text-sm font-semibold text-paradigm-purple-light mb-2">
             {branding.organizationName}
@@ -197,7 +197,7 @@ export default function AccessGate({ eventId, title, branding, passwordFirst = f
         </Button>
 
         {error && (
-          <div className="mt-4 p-3 rounded-md bg-destructive/15 text-paradigm-coral-light border border-destructive/30 text-sm">
+          <div role="alert" className="mt-4 p-3 rounded-md bg-destructive/15 text-paradigm-coral-light border border-destructive/30 text-sm">
             {error}
           </div>
         )}

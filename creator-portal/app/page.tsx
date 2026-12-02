@@ -10,14 +10,10 @@ export default function Home() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img src="/logo-multi-color.svg" alt="cloudpeers logo" className="w-10 h-10 sm:w-12 sm:h-12" />
+              <img src="/favicon.svg" alt="cloudpeers" className="w-10 h-10 sm:w-12 sm:h-12" />
               <div>
                 <h1 className="text-xl font-semibold text-white">cloudpeers Event Creator</h1>
-                <p className="text-sm text-paradigm-muted">Multi-Tenant Events Platform</p>
               </div>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-paradigm-teal/15 text-paradigm-teal-light border border-paradigm-teal/30">
-              <span className="text-sm font-semibold">Ready to Create</span>
             </div>
           </div>
         </div>
@@ -39,11 +35,11 @@ export default function Home() {
         {/* Quick Actions */}
         <section className="mb-12">
           <h3 className="text-2xl font-semibold text-white mb-6">Quick Actions</h3>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 gap-6">
 
             {/* Create New Event */}
-            <Link href="/creator">
-              <div className="group p-8 bg-paradigm-panel/70 backdrop-blur rounded-2xl border border-paradigm-purple/30 hover:border-paradigm-purple transition-all cursor-pointer hover:scale-105 hover:shadow-2xl hover:shadow-paradigm-purple/10">
+            <Link href="/creator" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paradigm-purple">
+              <div className="group h-full p-6 sm:p-8 bg-paradigm-panel/70 backdrop-blur rounded-2xl border border-paradigm-purple/30 hover:border-paradigm-purple transition-all cursor-pointer hover:shadow-2xl hover:shadow-paradigm-purple/10">
                 <h3 className="text-2xl font-semibold text-white mb-2 group-hover:text-paradigm-purple-light transition-colors">
                   Create New Event
                 </h3>
@@ -54,8 +50,8 @@ export default function Home() {
             </Link>
 
             {/* View Events */}
-            <Link href="/events">
-              <div className="group p-8 bg-paradigm-panel/70 backdrop-blur rounded-2xl border border-white/10 hover:border-paradigm-accent transition-all cursor-pointer hover:scale-105 hover:shadow-2xl hover:shadow-paradigm-accent/10">
+            <Link href="/events" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paradigm-purple">
+              <div className="group h-full p-6 sm:p-8 bg-paradigm-panel/70 backdrop-blur rounded-2xl border border-white/10 hover:border-paradigm-accent transition-all cursor-pointer hover:shadow-2xl hover:shadow-paradigm-accent/10">
                 <h3 className="text-2xl font-semibold text-white mb-2 group-hover:text-paradigm-accent-light transition-colors">
                   View Events
                 </h3>
@@ -65,16 +61,6 @@ export default function Home() {
               </div>
             </Link>
 
-            {/* Event Templates */}
-            <div className="group p-8 bg-paradigm-panel/70 backdrop-blur rounded-2xl border border-paradigm-coral/30 hover:border-paradigm-coral transition-all cursor-pointer hover:scale-105 hover:shadow-2xl hover:shadow-paradigm-coral/10">
-              <h3 className="text-2xl font-semibold text-white mb-2 group-hover:text-paradigm-coral-light transition-colors">
-                Event Templates
-              </h3>
-              <p className="text-paradigm-muted">
-                Browse pre-designed templates for common events
-              </p>
-            </div>
-
           </div>
         </section>
 
@@ -83,22 +69,22 @@ export default function Home() {
           <h3 className="text-2xl font-semibold text-white mb-6">Platform Features</h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
 
-            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10 hover:border-paradigm-purple/60 transition-all">
+            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10">
               <h4 className="font-semibold text-white mb-1">Guest Management</h4>
               <p className="text-sm text-paradigm-muted">Track RSVPs and manage guest lists</p>
             </div>
 
-            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10 hover:border-paradigm-teal/60 transition-all">
+            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10">
               <h4 className="font-semibold text-white mb-1">Photo Galleries</h4>
               <p className="text-sm text-paradigm-muted">Share memories with magic link access</p>
             </div>
 
-            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10 hover:border-paradigm-accent/60 transition-all">
+            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10">
               <h4 className="font-semibold text-white mb-1">QR Codes</h4>
               <p className="text-sm text-paradigm-muted">Generate scannable event codes</p>
             </div>
 
-            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10 hover:border-paradigm-coral/60 transition-all">
+            <div className="p-6 bg-paradigm-panel/50 backdrop-blur rounded-xl border border-white/10">
               <h4 className="font-semibold text-white mb-1">Analytics</h4>
               <p className="text-sm text-paradigm-muted">Track engagement and attendance</p>
             </div>
@@ -135,11 +121,9 @@ export default function Home() {
         <div className="container mx-auto max-w-7xl text-center">
           <p className="text-sm text-paradigm-muted">
             cloudpeers Events Platform •
-            <a href="/docs" className="text-paradigm-purple-light hover:underline ml-1">Documentation</a> •
             <a href="https://cloudpeers.com" className="text-paradigm-purple-light hover:underline ml-1">cloudpeers</a>
           </p>
-          <p className="text-xs text-paradigm-muted/70 mt-2">
-            Multi-Tenant Event Management Service
+          <p className="text-xs text-paradigm-muted mt-2">
           </p>
         </div>
       </footer>
