@@ -41,7 +41,7 @@ export function AttendeeList({ eventName }: AttendeeListProps) {
 
   if (loading) {
     return (
-      <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-6 mb-6">
+      <div className="bg-paradigm-panel rounded-xl p-6 mb-6">
         <div className="animate-pulse">
           <div className="h-4 bg-paradigm-purple/30 rounded w-1/3 mb-2"></div>
           <div className="h-3 bg-paradigm-purple/15 rounded w-1/2"></div>
@@ -57,7 +57,7 @@ export function AttendeeList({ eventName }: AttendeeListProps) {
   const displayedAttendees = showAll ? attendees : attendees.slice(0, 12)
 
   return (
-    <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-6 mb-6 border border-white/10">
+    <div className="bg-paradigm-panel rounded-xl p-6 mb-6 border border-white/10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 rounded-full bg-paradigm-purple flex items-center justify-center text-white font-bold">
@@ -99,13 +99,6 @@ export function AttendeeList({ eventName }: AttendeeListProps) {
           {showAll ? 'Show less' : `Show all ${count} attendees`}
         </button>
       )}
-
-      {/* Community Message */}
-      <div className="mt-4 pt-4 border-t border-white/10">
-        <p className="text-sm text-paradigm-muted italic">
-          "We're all part of this shared experience - each person brings their unique perspective to our collective story."
-        </p>
-      </div>
     </div>
   )
 }

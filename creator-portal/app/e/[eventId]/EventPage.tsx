@@ -385,31 +385,31 @@ export default function EventPage({ event }: EventPageProps) {
             <span aria-hidden className="h-8" />
           ) : (
             <a href="/" className="flex items-center hover:scale-105 transition-transform">
-              <img src="/logo-purple.svg" alt="cloudpeers" className="h-8 w-auto" />
+              <img src="/favicon.svg" alt="cloudpeers" className="h-8 w-auto" />
             </a>
           )}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-paradigm-muted">
+          <nav className="hidden md:flex items-center gap-2 text-sm font-medium text-paradigm-muted">
             {!event.hideDetailsCard && (
-              <a href="#details" onClick={scrollTo('details')} className="hover:text-paradigm-purple-light transition-colors">Details</a>
+              <a href="#details" onClick={scrollTo('details')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">Details</a>
             )}
             {event.schedule?.length > 0 && (
-              <a href="#schedule" onClick={scrollTo('schedule')} className="hover:text-paradigm-purple-light transition-colors">Schedule</a>
+              <a href="#schedule" onClick={scrollTo('schedule')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">Schedule</a>
             )}
             {!event.hideDetailsCard && (
-              <a href="#venue" onClick={scrollTo('venue')} className="hover:text-paradigm-purple-light transition-colors">Venue</a>
+              <a href="#venue" onClick={scrollTo('venue')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">Venue</a>
             )}
             {event.mapPoints?.length > 0 && (
-              <a href="#map" onClick={scrollTo('map')} className="hover:text-paradigm-purple-light transition-colors">Map</a>
+              <a href="#map" onClick={scrollTo('map')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">Map</a>
             )}
             {event.rsvp.enabled && (
-              <a href="#rsvp" onClick={scrollTo('rsvp')} className="hover:text-paradigm-purple-light transition-colors">RSVP</a>
+              <a href="#rsvp" onClick={scrollTo('rsvp')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">RSVP</a>
             )}
             {event.music?.enabled && (
-              <a href="#songs" onClick={scrollTo('songs')} className="hover:text-paradigm-purple-light transition-colors">Songs</a>
+              <a href="#songs" onClick={scrollTo('songs')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">Songs</a>
             )}
-            <a href="#qr" onClick={scrollTo('qr')} className="hover:text-paradigm-purple-light transition-colors">QR</a>
+            <a href="#qr" onClick={scrollTo('qr')} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">QR</a>
             {event.galleryAlbumId && (
-              <a href={`/gallery/a/${event.galleryAlbumId}`} className="hover:text-paradigm-purple-light transition-colors">Gallery</a>
+              <a href={`/gallery/a/${event.galleryAlbumId}`} className="inline-flex min-h-[44px] items-center px-2 hover:text-paradigm-purple-light transition-colors">Gallery</a>
             )}
           </nav>
         </div>
@@ -1046,7 +1046,7 @@ export default function EventPage({ event }: EventPageProps) {
       {!hidePlatform && (
         <footer className="mt-12 border-t border-white/10 bg-paradigm-panel/40">
           <div className="max-w-4xl mx-auto px-4 py-8 flex flex-col items-center gap-4">
-            <img src="/logo-purple.svg" alt="cloudpeers" className="h-8 w-auto opacity-80" />
+            <img src="/favicon.svg" alt="cloudpeers" className="h-8 w-auto opacity-80" />
             <p className="text-sm text-paradigm-muted">
               Hosted on{' '}
               <a href="https://events.cloudpeers.com" className="text-paradigm-purple-light hover:underline">

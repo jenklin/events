@@ -49,21 +49,20 @@ export default function EventsPage() {
       {/* Header */}
       <header className="bg-paradigm-panel/80 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Link href="/" className="flex items-center hover:scale-105 transition-transform">
-                <img src="/logo-multi-color.svg" alt="cloudpeers logo" className="w-10 h-10 sm:w-12 sm:h-12" />
+              <Link href="/" className="flex shrink-0 items-center">
+                <img src="/favicon.svg" alt="cloudpeers" className="w-10 h-10 sm:w-12 sm:h-12" />
               </Link>
               <div>
                 <h1 className="text-xl font-bold text-white">My Events</h1>
-                <p className="text-sm text-paradigm-muted">Events published to cloudpeers services — private events stay reachable by their link only</p>
+                <p className="hidden sm:block text-sm text-paradigm-muted">Events published to cloudpeers services — private events stay reachable by their link only</p>
               </div>
             </div>
             <Link
               href="/creator"
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all"
             >
-              <Plus className="w-5 h-5" />
               Create Event
             </Link>
           </div>
@@ -75,18 +74,14 @@ export default function EventsPage() {
         {events.length === 0 ? (
           // Empty State
           <div className="text-center py-16">
-            <div className="w-24 h-24 bg-gradient-to-br from-paradigm-purple/15 to-paradigm-teal/15 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Calendar className="w-12 h-12 text-paradigm-purple" />
-            </div>
             <h2 className="text-2xl font-bold text-white mb-2">No Events Yet</h2>
             <p className="text-paradigm-muted mb-8 max-w-md mx-auto">
               Create your first event to get started with cloudpeers Events
             </p>
             <Link
               href="/creator"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-paradigm-purple to-paradigm-teal text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-paradigm-purple/20 transition-all"
             >
-              <Plus className="w-5 h-5" />
               Create Your First Event
             </Link>
           </div>

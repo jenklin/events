@@ -107,17 +107,17 @@ export function PhotoUpload({ albumId, onUploadComplete, onClose }: PhotoUploadP
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={onClose}>
-      <div className="bg-paradigm-panel rounded-2xl max-w-2xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div className="bg-paradigm-panel rounded-2xl max-w-2xl w-full p-5 sm:p-8 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-2xl font-bold text-white">Add Your Photos</h2>
-            <button onClick={onClose} className="text-paradigm-muted hover:text-paradigm-muted text-2xl leading-none">
+            <button onClick={onClose} aria-label="Close" className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-2xl leading-none text-paradigm-muted hover:bg-white/5 hover:text-white">
               ×
             </button>
           </div>
           <p className="text-paradigm-muted">
-            Share your view of the evening - your perspective matters!
+            Photos you add are seen by everyone who can open this album.
           </p>
         </div>
 
@@ -129,13 +129,13 @@ export function PhotoUpload({ albumId, onUploadComplete, onClose }: PhotoUploadP
             multiple
             onChange={handleFileSelect}
             id="photo-upload-input"
-            className="hidden"
+            className="peer sr-only"
             disabled={uploading}
           />
           <label
             htmlFor="photo-upload-input"
-            className={`block border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition
-              ${uploading ? 'border-white/10 bg-paradigm-deep-black cursor-not-allowed' : 'border-paradigm-purple/40 hover:border-paradigm-purple hover:bg-purple-50'}
+            className={`block border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition peer-focus-visible:ring-2 peer-focus-visible:ring-paradigm-purple
+              ${uploading ? 'border-white/10 bg-paradigm-deep-black cursor-not-allowed' : 'border-paradigm-purple/40 hover:border-paradigm-purple hover:bg-paradigm-purple/10'}
             `}
           >
             {files.length === 0 ? (
@@ -164,17 +164,14 @@ export function PhotoUpload({ albumId, onUploadComplete, onClose }: PhotoUploadP
 
         {/* Error Message */}
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm">
+          <div role="alert" className="mb-4 p-4 bg-paradigm-coral/10 border border-paradigm-coral/30 rounded-lg text-paradigm-coral-light text-sm">
             {error}
           </div>
         )}
 
         {/* Privacy Note */}
         <div className="mb-6 p-4 bg-paradigm-deep-black rounded-lg text-sm text-paradigm-muted">
-          <p className="flex items-start gap-2">
-            <span>ℹ</span>
-            <span>Photos are visible to all event attendees. Please respect others' privacy and only share appropriate images.</span>
-          </p>
+          <p><span>Photos are visible to all event attendees. Please respect others' privacy and only share appropriate images.</span></p>
         </div>
 
         {/* Actions */}

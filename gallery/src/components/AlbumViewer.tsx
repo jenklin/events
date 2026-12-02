@@ -197,8 +197,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
             album?.settings?.backUrl ||
             `${typeof window !== 'undefined' ? window.location.pathname.split('/a/')[0] : ''}/login`
           }
-          className="inline-flex items-center gap-2 px-3 py-2 text-sm text-paradigm-muted hover:text-white transition-colors rounded-lg hover:bg-paradigm-panel"
-          aria-label="Back to event"
+          className="inline-flex min-h-[44px] items-center gap-2 px-3 py-2.5 text-sm text-paradigm-muted hover:text-white transition-colors rounded-lg hover:bg-paradigm-panel"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -223,12 +222,6 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
             </a>
           )}
           <UserMenu basePath={typeof window !== 'undefined' ? window.location.pathname.split('/a/')[0] : ''} />
-          {!whiteLabel && (
-            <div className="flex items-center gap-2">
-              <div className="h-6 w-6 rounded-full" style={{background: `var(--brand-color)`}}/>
-              <div className="h-6 w-6 rounded-full" style={{background: `var(--brand-accent)`}}/>
-            </div>
-          )}
         </div>
       </header>
 
@@ -239,8 +232,8 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
       {assets.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">
           <button
-            onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+            onClick={() => setFilter('all')} aria-pressed={filter === 'all'}
+            className={`min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium transition ${
               filter === 'all'
                 ? 'bg-paradigm-purple text-white'
                 : 'bg-paradigm-panel text-paradigm-text hover:bg-paradigm-dark'
@@ -249,8 +242,8 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
             All Photos ({assets.length})
           </button>
           <button
-            onClick={() => setFilter('official')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+            onClick={() => setFilter('official')} aria-pressed={filter === 'official'}
+            className={`min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium transition ${
               filter === 'official'
                 ? 'bg-paradigm-purple text-white'
                 : 'bg-paradigm-panel text-paradigm-text hover:bg-paradigm-dark'
@@ -259,8 +252,8 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
             Official ({assets.filter(a => !a.isUserUpload).length})
           </button>
           <button
-            onClick={() => setFilter('community')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+            onClick={() => setFilter('community')} aria-pressed={filter === 'community'}
+            className={`min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium transition ${
               filter === 'community'
                 ? 'bg-paradigm-purple text-white'
                 : 'bg-paradigm-panel text-paradigm-text hover:bg-paradigm-dark'
@@ -270,8 +263,8 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
           </button>
           {currentUserEmail && assets.some(a => a.uploaderEmail === currentUserEmail) && (
             <button
-              onClick={() => setFilter('mine')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+              onClick={() => setFilter('mine')} aria-pressed={filter === 'mine'}
+              className={`min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-medium transition ${
                 filter === 'mine'
                   ? 'bg-paradigm-purple text-white'
                   : 'bg-paradigm-panel text-paradigm-text hover:bg-paradigm-dark'
@@ -283,9 +276,9 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
         </div>
       )}
 
-      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-        {filteredAssets.map(a => (
-          <button key={a.id} onClick={() => setSelected(a)} className="group relative overflow-hidden rounded-xl bg-paradigm-panel shadow-sm">
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-24">
+        {filteredAssets.map((a, i) => (
+          <button key={a.id} onClick={() => setSelected(a)} aria-label={`Open photo ${i + 1} of ${filteredAssets.length}${a.uploader ? `, by ${a.uploader}` : ''}`} className="group relative overflow-hidden rounded-xl bg-paradigm-panel shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paradigm-purple">
             {a.type === 'image' ? (
               <img className="h-48 w-full object-cover transition group-hover:scale-105"
                    src={a.thumbUrl || a.url || undefined}
@@ -312,12 +305,12 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
       </section>
 
       {selected && (
-        <div className="fixed inset-0 bg-black/90 grid place-items-center p-4" onClick={() => setSelected(null)}>
+        <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-50 overflow-y-auto bg-black/90 p-4" onClick={() => setSelected(null)}>
           {/* Previous Button */}
           {currentIndex > 0 && (
             <button
               onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-paradigm-panel/10 hover:bg-paradigm-panel/20 backdrop-blur-sm flex items-center justify-center text-white transition z-50"
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-sm flex items-center justify-center text-white transition z-50"
               aria-label="Previous photo"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -330,7 +323,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
           {currentIndex < assets.length - 1 && (
             <button
               onClick={(e) => { e.stopPropagation(); goToNext(); }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-paradigm-panel/10 hover:bg-paradigm-panel/20 backdrop-blur-sm flex items-center justify-center text-white transition z-50"
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-sm flex items-center justify-center text-white transition z-50"
               aria-label="Next photo"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -347,7 +340,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
           {/* Close Button */}
           <button
             onClick={() => setSelected(null)}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-paradigm-panel/10 hover:bg-paradigm-panel/20 backdrop-blur-sm flex items-center justify-center text-white transition z-50"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-sm flex items-center justify-center text-white transition z-50"
             aria-label="Close"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -355,11 +348,11 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
             </svg>
           </button>
 
-          <div className="w-full max-w-5xl rounded-2xl bg-paradigm-panel p-4" onClick={e => e.stopPropagation()}>
+          <div className="mx-auto my-14 w-full max-w-5xl rounded-2xl bg-paradigm-panel p-3 sm:p-4" onClick={e => e.stopPropagation()}>
             {selected.type === 'image' ? (
-              <img className="w-full h-auto rounded-xl" src={selected.url || undefined} alt="" />
+              <img className="mx-auto block max-h-[70dvh] w-auto max-w-full rounded-xl object-contain" src={selected.url || undefined} alt="" />
             ) : (
-              <video id="player" className="w-full h-auto rounded-xl" controls src={`${window.location.pathname.split('/a/')[0]}/api/stream/${selected.provider_id}`} />
+              <video id="player" className="mx-auto block max-h-[70dvh] w-auto max-w-full rounded-xl" controls src={`${window.location.pathname.split('/a/')[0]}/api/stream/${selected.provider_id}`} />
             )}
             <Comments assetId={selected.id} isVideo={selected.type==='video'} content={{
               memoriesTitle: content.memoriesTitle,
@@ -371,7 +364,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
       )}
 
       {/* Floating Upload Button - Only show to authenticated users */}
-      {isAuthenticated && !showUpload && (
+      {isAuthenticated && !showUpload && !selected && (
         <button
           onClick={() => setShowUpload(true)}
           className="fixed bottom-6 right-6 flex items-center gap-2 px-6 py-4 bg-gradient-to-r from-paradigm-purple to-paradigm-purple-light text-white rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 font-semibold z-40"
@@ -397,7 +390,7 @@ export default function AlbumViewer({ albumId, whiteLabel = false }: { albumId: 
       {/* Compose a scene at this event — only when the host published the event; the story continues after the date.
           The padding keeps it clear of the fixed upload button on small screens. */}
       {publishedEvent && (
-        <p className="mt-auto pt-12 pb-24 sm:pb-2 sm:px-48 text-center text-balance text-xs text-paradigm-muted/70" data-testid="compose-at-event">
+        <p className="mt-auto pt-4 pb-2 sm:px-48 text-center text-balance text-xs text-paradigm-muted" data-testid="compose-at-event">
           The story continues —{' '}
           <a
             href={`${LAB_COMPOSE_URL}?event=${encodeURIComponent(publishedEvent.slug)}`}
@@ -506,10 +499,10 @@ function Comments({ assetId, isVideo, content }: {
         ))}
       </div>
       <div className="flex flex-wrap gap-2 items-center">
-        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" className="border rounded px-2 py-1 text-sm"/>
-        {isVideo && <input value={t} onChange={e=>setT(e.target.value as any)} placeholder="t (sec)" className="w-24 border rounded px-2 py-1 text-sm" />}
-        <input value={body} onChange={e=>setBody(e.target.value)} placeholder={content.memoriesPlaceholder} className="flex-1 border rounded px-2 py-1 text-sm"/>
-        <button onClick={submit} className="rounded bg-[var(--brand-accent)] text-white px-3 py-1 text-sm">{content.memoriesButton}</button>
+        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" aria-label="Your name" className="rounded-lg border border-white/10 bg-paradigm-deep-black px-3 py-2.5 text-base text-paradigm-text placeholder:text-paradigm-muted focus:outline-none focus:ring-2 focus:ring-paradigm-purple"/>
+        {isVideo && <input value={t} onChange={e=>setT(e.target.value as any)} placeholder="t (sec)" aria-label="Time in seconds" className="w-24 rounded-lg border border-white/10 bg-paradigm-deep-black px-3 py-2.5 text-base text-paradigm-text placeholder:text-paradigm-muted focus:outline-none focus:ring-2 focus:ring-paradigm-purple" />}
+        <input value={body} onChange={e=>setBody(e.target.value)} placeholder={content.memoriesPlaceholder} aria-label={content.memoriesTitle} className="flex-1 min-w-0 rounded-lg border border-white/10 bg-paradigm-deep-black px-3 py-2.5 text-base text-paradigm-text placeholder:text-paradigm-muted focus:outline-none focus:ring-2 focus:ring-paradigm-purple"/>
+        <button onClick={submit} className="min-h-[44px] rounded-lg bg-[var(--brand-accent)] text-paradigm-deep-black px-4 text-sm font-semibold">{content.memoriesButton}</button>
       </div>
       {replyTo && <div className="text-xs text-paradigm-muted mt-1">Replying… <button className="underline" onClick={()=>setReplyTo(undefined)}>cancel</button></div>}
     </div>
@@ -540,7 +533,7 @@ function CommentNode({ c, onReply }: { c:any, onReply:(id:string)=>void }) {
           {c.children.map((ch:any) => <CommentNode key={ch.id} c={ch} onReply={onReply} />)}
         </div>
       )}
-      <button onClick={()=>onReply(c.id)} className="mt-1 text-xs underline">Reply</button>
+      <button onClick={()=>onReply(c.id)} className="mt-1 inline-flex min-h-[44px] items-center text-sm text-paradigm-purple-light underline">Reply</button>
     </div>
   )
 }

@@ -197,7 +197,7 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
 
   return (
     <Card id="songs" className="p-6 mt-6 scroll-mt-24">
-      <h2 className="text-2xl font-bold text-white mb-2">🎤 Karaoke Playlist</h2>
+      <h2 className="text-2xl font-bold text-white mb-2">Karaoke Playlist</h2>
       {instructions && <p className="text-paradigm-muted whitespace-pre-line mb-6">{instructions}</p>}
 
       {/* The night's playlist */}
@@ -231,7 +231,7 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
                 {s.thumbnail ? (
                   <img src={s.thumbnail} alt="" className="w-12 h-12 rounded object-cover shrink-0" loading="lazy" />
                 ) : (
-                  <span className="w-12 h-12 rounded bg-white/5 flex items-center justify-center shrink-0 text-lg">🎵</span>
+                  <span aria-hidden="true" className="w-12 h-12 rounded bg-white/5 shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="font-medium text-white truncate">{s.title}</div>
@@ -271,8 +271,9 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
           {(needsName || !identified) && !atLimit && (
             <div className={`grid gap-3 ${identified ? '' : 'sm:grid-cols-2'}`}>
               <div>
-                <label className="block text-sm font-medium text-paradigm-text mb-1">Your name</label>
+                <label htmlFor="karaoke-name" className="block text-sm font-medium text-paradigm-text mb-1">Your name</label>
                 <input
+                  id="karaoke-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -283,8 +284,9 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
               </div>
               {!identified && (
                 <div>
-                  <label className="block text-sm font-medium text-paradigm-text mb-1">Your email</label>
+                  <label htmlFor="karaoke-email" className="block text-sm font-medium text-paradigm-text mb-1">Your email</label>
                   <input
+                    id="karaoke-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -324,7 +326,7 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
                       {r.thumbnail ? (
                         <img src={r.thumbnail} alt="" className="w-12 h-12 rounded object-cover shrink-0" loading="lazy" />
                       ) : (
-                        <span className="w-12 h-12 rounded bg-white/5 flex items-center justify-center shrink-0 text-lg">🎵</span>
+                        <span aria-hidden="true" className="w-12 h-12 rounded bg-white/5 shrink-0" />
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="font-medium text-white truncate">{r.title || '(untitled)'}</div>
