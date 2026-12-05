@@ -17,6 +17,7 @@ import { cookies, headers } from 'next/headers';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { APPROVED_OR_FILTER } from '@/lib/rsvpApproval';
 import { getPublicEventUrl } from '@/lib/eventSchema';
+import { calendarInputFromRow, googleCalendarUrl } from '@/lib/calendar';
 import { accessCookieName, photoCookieName, photosOpen, verifyAccessToken } from '@/lib/eventAccess';
 import EventPage from './EventPage';
 import AccessGate from './AccessGate';
@@ -298,6 +299,13 @@ export default async function PublicEventPage(props: PageProps) {
     secondaryLocale: config?.secondaryLocale || null,
     mapLang: config?.mapLang || null,
     eventUrl,
+    // "Add to calendar" shown once the guest has RSVP'd going/maybe.
+    calendar: event.event_date
+      ? {
+          icsUrl: `/api/events/${encodeURIComponent(event.event_id)}/calendar`,
+          googleUrl: googleCalendarUrl(calendarInputFromRow(event, eventUrl)),
+        }
+      : null,
     // Build-free QR: the existing GET /api/events/[id]/qr returns a PNG of eventUrl.
     // No new dependency, no client QR lib — just an <img>.
     qrImageUrl: `/api/events/${event.event_id}/qr`,

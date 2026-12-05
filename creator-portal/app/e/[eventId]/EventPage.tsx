@@ -5,7 +5,7 @@
  * Handles RSVP form and interactions
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -158,6 +158,8 @@ export default function EventPage({ event }: EventPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [hasRsvp, setHasRsvp] = useState(false);
+  // The status as saved on the server (selectedStatus is the form's unsaved choice).
+  const [savedStatus, setSavedStatus] = useState<'going' | 'maybe' | 'cant_go' | null>(null);
   // Bumped after a successful RSVP so the karaoke section re-reads the upgraded access cookie.
   const [rsvpVersion, setRsvpVersion] = useState(0);
   const [showLocationDetails, setShowLocationDetails] = useState(!event.location.hideUntilRsvp);
@@ -170,6 +172,7 @@ export default function EventPage({ event }: EventPageProps) {
 
       if (data.hasRsvp) {
         setHasRsvp(true);
+        setSavedStatus(data.rsvp.status);
         setSelectedStatus(data.rsvp.status);
         setGuestName(data.rsvp.guestName);
         setGuestPhone(data.rsvp.guestPhone || '');
@@ -200,6 +203,13 @@ export default function EventPage({ event }: EventPageProps) {
       console.error('Error checking RSVP:', error);
     }
   };
+
+  // Returning guests: the access cookie already identifies them, so load their
+  // saved RSVP on arrival instead of waiting for them to retype their email.
+  useEffect(() => {
+    if (event.verifiedEmail) checkExistingRsvp(event.verifiedEmail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleEmailBlur = () => {
     if (guestEmail && guestEmail.includes('@')) {
@@ -263,6 +273,8 @@ export default function EventPage({ event }: EventPageProps) {
 
       if (response.ok) {
         setRsvpVersion((v) => v + 1);
+        setHasRsvp(true);
+        setSavedStatus(selectedStatus);
         setSubmitMessage({
           type: 'success',
           text: data.message || 'RSVP submitted successfully!',
@@ -313,6 +325,35 @@ export default function EventPage({ event }: EventPageProps) {
       <span key={line} className="block">{line}</span>
     ));
   };
+
+  // "You're going" status + Add to calendar, shown once an RSVP is saved.
+  const statusText = savedStatus === 'going'
+    ? "You're going ✓"
+    : savedStatus === 'maybe'
+      ? "You're a maybe"
+      : savedStatus === 'cant_go'
+        ? "You can't make it — we'll miss you"
+        : null;
+  const calendarLinks = (className: string) =>
+    event.calendar && (savedStatus === 'going' || savedStatus === 'maybe') ? (
+      <div className={`flex flex-wrap gap-2 ${className}`}>
+        <a
+          href={event.calendar.icsUrl}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-paradigm-purple/40 px-4 text-sm font-medium text-white hover:bg-paradigm-purple/15 transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+          Add to calendar
+        </a>
+        <a
+          href={event.calendar.googleUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[44px] items-center rounded-md border border-paradigm-purple/40 px-4 text-sm font-medium text-white hover:bg-paradigm-purple/15 transition-colors"
+        >
+          Google Calendar
+        </a>
+      </div>
+    ) : null;
 
   // "Please RSVP by" line from event.rsvp.deadline (date-only, parsed as a local
   // calendar date like formatDate). Year omitted — the deadline is always near the event.
@@ -476,7 +517,15 @@ export default function EventPage({ event }: EventPageProps) {
 
           {event.rsvp.enabled && (
             <div className="mt-8">
-              <Button type="button" onClick={scrollTo('rsvp')} className="h-14 px-8 text-lg bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">RSVP Now</Button>
+              {statusText && (
+                <p className="mb-4 text-xl font-semibold text-white" role="status">{statusText}</p>
+              )}
+              {calendarLinks('mb-4 justify-center')}
+              {hasRsvp ? (
+                <Button type="button" variant="outline" onClick={scrollTo('rsvp')} className="h-12 px-6">View or change your RSVP</Button>
+              ) : (
+                <Button type="button" onClick={scrollTo('rsvp')} className="h-14 px-8 text-lg bg-paradigm-purple hover:bg-paradigm-purple hover:opacity-90 text-white">RSVP Now</Button>
+              )}
               {!hasRsvp && rsvpDeadlineNote('mt-3 text-sm text-paradigm-muted')}
             </div>
           )}
@@ -739,6 +788,13 @@ export default function EventPage({ event }: EventPageProps) {
               {hasRsvp ? 'Update Your RSVP' : 'RSVP'}
             </h2>
             {!hasRsvp && rsvpDeadlineNote('mb-6 text-sm text-paradigm-muted')}
+            {statusText && (
+              <div className="mb-6 rounded-md border border-paradigm-teal/30 bg-paradigm-teal/15 p-4">
+                <p className="font-semibold text-paradigm-teal-light">{statusText}</p>
+                <p className="mt-1 text-sm text-paradigm-text">Change anything below and press Update RSVP.</p>
+                {calendarLinks('mt-3')}
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Status Selection */}
