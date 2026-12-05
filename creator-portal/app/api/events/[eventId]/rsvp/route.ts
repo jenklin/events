@@ -58,6 +58,10 @@ const rsvpSchema = z.object({
   notes: z.string().optional(),
 });
 
+// Case-insensitive exact match: the access cookie carries a lowercased email,
+// but a guest may have typed it with capitals when they first RSVP'd.
+const exactEmailPattern = (email: string) => email.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
+
 export async function POST(req: NextRequest, props: { params: Promise<{ eventId: string }> }) {
   const params = await props.params;
   try {
@@ -133,7 +137,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ eventId:
       .from('rsvp_responses')
       .select('*')
       .eq('event_id', event.id)
-      .eq('guest_email', validatedData.guestEmail)
+      .ilike('guest_email', exactEmailPattern(validatedData.guestEmail))
       .maybeSingle();
 
     let rsvp;
@@ -361,7 +365,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ eventId: 
       .from('rsvp_responses')
       .select('*')
       .eq('event_id', event.id)
-      .eq('guest_email', guestEmail)
+      .ilike('guest_email', exactEmailPattern(guestEmail))
       .maybeSingle();
 
     if (!rsvp) {
