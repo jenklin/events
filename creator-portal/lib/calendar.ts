@@ -149,7 +149,11 @@ export function googleCalendarUrl(e: CalendarEventInput): string {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-/** Calendar input from an `events` row (location: venue name + address; schedule: config.additional.schedule). */
+/**
+ * Calendar input from an `events` row. Location: config.calendarLocation when set
+ * (e.g. the main venue when the event's location is only a meeting point), else
+ * venue name + address. Schedule: config.additional.schedule.
+ */
 export function calendarInputFromRow(row: any, url: string | null): CalendarEventInput {
   const schedule = row?.config?.additional?.schedule;
   return {
@@ -159,7 +163,10 @@ export function calendarInputFromRow(row: any, url: string | null): CalendarEven
     startTime: row.start_time,
     endTime: row.end_time,
     timezone: row.timezone,
-    location: [row.location_name, row.location_address].filter(Boolean).join(', ') || null,
+    location:
+      (typeof row?.config?.calendarLocation === 'string' && row.config.calendarLocation.trim()) ||
+      [row.location_name, row.location_address].filter(Boolean).join(', ') ||
+      null,
     schedule: Array.isArray(schedule) ? schedule : null,
     url,
   };

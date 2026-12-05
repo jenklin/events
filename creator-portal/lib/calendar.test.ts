@@ -33,5 +33,8 @@ ok(allDay.includes('DTSTART;VALUE=DATE:20261231') && allDay.includes('DTEND;VALU
 const overnight = buildIcs({ uid: 'x', title: 'T', date: '2026-12-31', startTime: '22:00', endTime: '02:00', timezone: 'UTC' });
 ok(overnight.includes('DTEND:20270101T020000Z'), 'end past midnight');
 
+const override = calendarInputFromRow({ ...row, config: { ...row.config, calendarLocation: 'Hunjanggol, Seoul' } }, null);
+ok(override.location === 'Hunjanggol, Seoul', 'config.calendarLocation overrides venue');
+
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log('calendar: all passed');
