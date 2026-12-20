@@ -50,6 +50,7 @@ interface Props {
   eventId: string;
   verifiedEmail: string | null;
   instructions: string | null;
+  playlistLink?: { url: string; label: string } | null;
   maxPerGuest: number;
 }
 
@@ -75,7 +76,7 @@ function ProviderBadge({ provider, url }: { provider: Song['provider']; url: str
   );
 }
 
-export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, maxPerGuest }: Props) {
+export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, playlistLink, maxPerGuest }: Props) {
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
   const [identified, setIdentified] = useState(!!verifiedEmail);
   const [name, setName] = useState('');
@@ -255,6 +256,16 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
               </li>
             ))}
           </ol>
+        )}
+        {playlistLink && (
+          <a
+            href={playlistLink.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-paradigm-purple-light hover:underline"
+          >
+            {playlistLink.label}
+          </a>
         )}
       </div>
 

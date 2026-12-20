@@ -251,6 +251,12 @@ export default async function PublicEventPage(props: PageProps) {
       type: event.music_contribution_type,
       service: event.custom_song_service,
       instructions: event.music_instructions,
+      // config.music.playlistLink { label, url }: optional link under the song
+      // list (e.g. karaoke versions). https only; anything else is ignored.
+      playlistLink:
+        typeof config?.music?.playlistLink?.url === 'string' && /^https:\/\//i.test(config.music.playlistLink.url)
+          ? { url: config.music.playlistLink.url, label: String(config.music.playlistLink.label || 'Open playlist') }
+          : null,
       maxSongsPerGuest: event.max_song_requests,
     },
 
