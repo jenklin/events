@@ -50,7 +50,7 @@ interface Props {
   eventId: string;
   verifiedEmail: string | null;
   instructions: string | null;
-  playlistLink?: { url: string; label: string } | null;
+  playlistLinks?: { url: string; label: string }[];
   maxPerGuest: number;
 }
 
@@ -76,7 +76,7 @@ function ProviderBadge({ provider, url }: { provider: Song['provider']; url: str
   );
 }
 
-export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, playlistLink, maxPerGuest }: Props) {
+export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, playlistLinks = [], maxPerGuest }: Props) {
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
   const [identified, setIdentified] = useState(!!verifiedEmail);
   const [name, setName] = useState('');
@@ -207,7 +207,8 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
           <h3 className="font-semibold text-white">
             Tonight&apos;s playlist{playlist ? ` · ${playlist.total} song${playlist.total === 1 ? '' : 's'}` : ''}
           </h3>
-          {playlist?.youtubePlayAllUrl && (
+          {/* Hidden when the event has its own saved playlists, so guests get one clear choice */}
+          {playlistLinks.length === 0 && playlist?.youtubePlayAllUrl && (
             <a
               href={playlist.youtubePlayAllUrl}
               target="_blank"
@@ -257,15 +258,20 @@ export default function KaraokePlaylist({ eventId, verifiedEmail, instructions, 
             ))}
           </ol>
         )}
-        {playlistLink && (
-          <a
-            href={playlistLink.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-paradigm-purple-light hover:underline"
-          >
-            {playlistLink.label}
-          </a>
+        {playlistLinks.length > 0 && (
+          <div className="mt-3 flex flex-col items-start">
+            {playlistLinks.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-paradigm-purple-light hover:underline"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
         )}
       </div>
 
