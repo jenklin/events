@@ -1047,7 +1047,7 @@ export default function EventPage({ event }: EventPageProps) {
             eventId={event.id}
             verifiedEmail={event.verifiedEmail || null}
             instructions={event.music.instructions || null}
-            playlistLink={event.music.playlistLink || null}
+            playlistLinks={event.music.playlistLinks || []}
             maxPerGuest={event.music.maxSongsPerGuest || 1}
           />
         )}
